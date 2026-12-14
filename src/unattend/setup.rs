@@ -100,10 +100,8 @@ pub(crate) struct CreatePartition {
     order: u32,
     #[serde(rename = "Type")]
     kind: PartitionType,
-    /// In megabytes.
     #[serde(rename = "Size", skip_serializing_if = "Option::is_none")]
     size: Option<u32>,
-    /// The partition takes all the remaining space.
     #[serde(rename = "Extend", skip_serializing_if = "Option::is_none")]
     extend: Option<bool>,
 }
@@ -145,13 +143,9 @@ pub(crate) enum FileSystem {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Partition {
-    /// The boot partition of a UEFI PC, in megabytes.
     Efi(u32),
-    /// The Microsoft reserved partition on a GPT disk, in megabytes.
     Msr(u32),
-    /// The boot partition of a BIOS PC, in megabytes.
     BiosSystem(u32),
-    /// The Windows partition: it takes all the remaining space.
     Windows,
 }
 

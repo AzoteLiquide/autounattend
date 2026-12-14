@@ -18,7 +18,6 @@ fn xml_of(draft: &Draft) -> String {
     generate(&Config::try_from(draft).expect("the test choices are valid"))
 }
 
-/// Gives a text from the XML its original characters back.
 fn unescape(text: &str) -> String {
     text.replace("&lt;", "<")
         .replace("&gt;", ">")
@@ -27,7 +26,6 @@ fn unescape(text: &str) -> String {
         .replace("&amp;", "&")
 }
 
-/// The files embedded in an answer file: path on the PC, then content.
 fn embedded_files(xml: &str) -> Vec<(String, String)> {
     let mut files = Vec::new();
     let mut rest = xml;

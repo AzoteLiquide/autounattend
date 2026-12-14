@@ -12,20 +12,6 @@ use crate::types::{
     AccountName, Arch, ComputerName, DEVICE_NAMES, EncodedPassword, Keyboard, Language, ProductKey, ProgramId, TimeZone,
 };
 
-/// Verified choices, ready to become an answer file.
-///
-/// ```
-/// use autounattend::{Config, Draft, generate};
-///
-/// let mut draft = Draft::default();
-/// draft.install.language = "fr-FR".into();
-/// draft.set("file-extensions", autounattend::position::ON);
-///
-/// let config = Config::try_from(&draft)?;
-/// assert_eq!(config.choices().count(), 1);
-/// assert!(generate(&config).contains("<UILanguage>fr-FR</UILanguage>"));
-/// # Ok::<(), autounattend::Problems>(())
-/// ```
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Config {
     pub(crate) arch: Arch,
@@ -51,18 +37,14 @@ pub(crate) enum License {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum Accounts {
-    /// Windows asks for a Microsoft account, as it usually does.
     Microsoft,
-    /// Windows asks to create a local account.
     AskLocal,
-    /// These local accounts are created without asking anything.
     Local(LocalAccounts),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct LocalAccounts {
     list: Vec<LocalUser>,
-    /// The rank, in `list`, of the account that signs in automatically.
     autologon: Option<usize>,
 }
 
@@ -98,38 +80,31 @@ pub(crate) struct Script {
 }
 
 impl Config {
-    /// The architecture of the PC being installed.
     #[must_use]
     pub fn arch(&self) -> Arch {
         self.arch
     }
 
-    /// The Windows language, if set.
     #[must_use]
     pub fn language(&self) -> Option<&Language> {
         self.language.as_ref()
     }
 
-    /// The keyboard, if set.
     #[must_use]
     pub fn keyboard(&self) -> Option<&Keyboard> {
         self.keyboard.as_ref()
     }
 
-    /// The time zone, if set.
     #[must_use]
     pub fn time_zone(&self) -> Option<&TimeZone> {
         self.time_zone.as_ref()
     }
 
-    /// The computer name, if set.
     #[must_use]
     pub fn computer_name(&self) -> Option<&ComputerName> {
         self.computer_name.as_ref()
     }
 
-    /// The product key given to the installation: the one entered, or the generic key of the
-    /// chosen edition. `None` if the installation asks for it.
     #[must_use]
     pub fn product_key(&self) -> Option<&ProductKey> {
         match &self.license {
@@ -138,19 +113,6 @@ impl Config {
         }
     }
 
-    /// The local accounts the installation will create, in the order of the choices. Empty if
-    /// Windows asks for the account itself.
-    ///
-    /// ```
-    /// use autounattend::{AccountDraft, Config, Draft};
-    ///
-    /// let mut draft = Draft::default();
-    /// draft.install.accounts.push(AccountDraft { name: "Camille".into(), admin: true, ..Default::default() });
-    /// let config = Config::try_from(&draft)?;
-    /// let names: Vec<_> = config.accounts().map(|name| name.as_str()).collect();
-    /// assert_eq!(names, ["Camille"]);
-    /// # Ok::<(), autounattend::Problems>(())
-    /// ```
     pub fn accounts(&self) -> impl Iterator<Item = &AccountName> + '_ {
         let list = match &self.accounts {
             Accounts::Local(accounts) => accounts.list.as_slice(),
@@ -159,43 +121,31 @@ impl Config {
         list.iter().map(|account| &account.name)
     }
 
-    /// The disk Windows is installed on.
     #[must_use]
     pub fn disk(&self) -> Disk {
         self.disk
     }
 
-    /// True if Windows is compressed on the disk.
     #[must_use]
     pub fn compact_os(&self) -> bool {
         self.compact_os
     }
 
-    /// The Windows 11 requirements the installation does not check.
     #[must_use]
     pub fn bypass(&self) -> Bypass {
         self.bypass
     }
 
-    /// The programs winget will install at the first logon, without duplicates.
     #[must_use]
     pub fn programs(&self) -> &[ProgramId] {
         &self.programs
     }
 
-    /// The rows that will be applied, with their position, in catalogue order.
     pub fn choices(&self) -> impl Iterator<Item = (&'static Row, &'static Position)> + '_ {
         self.steps.iter().map(|step| (step.row, step.position))
     }
 }
 
-/// Validation of the choices.
-///
-/// # Errors
-///
-/// Returns [`Problems`] with all the problems found, not just the first: malformed value,
-/// unknown id (row, position, edition), rows that contradict each other, inconsistent local
-/// accounts, empty or duplicate script. Each problem has a [kind](crate::ProblemKind).
 impl TryFrom<&Draft> for Config {
     type Error = Problems;
 

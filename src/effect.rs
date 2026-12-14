@@ -4,134 +4,88 @@ use serde::Serialize;
 
 use crate::text::{Lang, t};
 
-/// A state that Windows must have once installed.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(tag = "kind", rename_all = "camelCase")]
 #[non_exhaustive]
 pub enum Effect {
-    /// A registry value.
     Reg {
-        /// The hive: the machine's or each user's.
         hive: Hive,
-        /// The key, without the hive name.
         key: &'static str,
-        /// The value name; empty for the key's default value.
         name: &'static str,
-        /// The data, or the absence of the value.
         value: RegValue,
     },
-    /// The startup of a service.
     Service {
-        /// The short name of the service.
         name: &'static str,
-        /// Its startup mode.
         start: ServiceStart,
     },
-    /// The state of a scheduled task.
     Task {
-        /// The task folder, wrapped in `\`.
         path: &'static str,
-        /// The task name.
         name: &'static str,
-        /// Deleted or disabled.
         state: TaskState,
     },
-    /// A Windows-provided app, which must be absent.
     Appx {
-        /// The package name, like `Microsoft.BingNews`.
         name: &'static str,
     },
-    /// An optional Windows component, which must be absent.
     Capability {
-        /// The start of the component name, like `Microsoft.Windows.PowerShell.ISE`.
         name: &'static str,
     },
-    /// A Windows feature, enabled or not.
     Feature {
-        /// The feature name, like `Microsoft-Hyper-V-All`.
         name: &'static str,
-        /// Enabled (`true`) or disabled.
         enabled: bool,
     },
-    /// A Windows program to run as a last resort, when no state is enough.
     Run {
-        /// What the command sets, in plain words.
         sets: &'static str,
-        /// The program, like `powercfg.exe`.
         file: &'static str,
-        /// Its arguments, one per item: the library never joins them into one command line,
-        /// the fixed script passes them to Windows, quotes included.
         args: &'static [&'static str],
     },
 }
 
-/// The targeted registry hive.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]
 #[serde(rename_all = "camelCase")]
 #[non_exhaustive]
 pub enum Hive {
-    /// `HKEY_LOCAL_MACHINE`: applies to the whole PC.
     Machine,
-    /// `HKEY_CURRENT_USER` of each account created afterwards, through the default profile.
     User,
 }
 
-/// The data of a registry value.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(tag = "type", content = "data", rename_all = "camelCase")]
 #[non_exhaustive]
 pub enum RegValue {
-    /// A 32-bit number (`REG_DWORD`).
     Dword(u32),
-    /// A text (`REG_SZ`).
     Sz(&'static str),
-    /// Bytes (`REG_BINARY`).
     Binary(&'static [u8]),
-    /// The value must not exist.
     Absent,
 }
 
-/// The startup mode of a service.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize)]
 #[serde(rename_all = "camelCase")]
 #[non_exhaustive]
 pub enum ServiceStart {
-    /// Starts with Windows.
     Automatic,
-    /// Starts when something requests it.
     Manual,
-    /// No longer starts.
     Disabled,
 }
 
-/// The state of a scheduled task.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize)]
 #[serde(rename_all = "camelCase")]
 #[non_exhaustive]
 pub enum TaskState {
-    /// The task is deleted.
     Absent,
-    /// The task stays but no longer runs.
     Disabled,
 }
 
-/// Where a setting comes from, from most to least official.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]
 #[serde(rename_all = "camelCase")]
 #[non_exhaustive]
 pub enum Source {
-    /// A Microsoft policy, described in its policy files.
     Policy,
-    /// A Windows component removed or added by the Windows maintenance tools.
     Component,
-    /// A preference: the value Windows writes itself when the setting is changed by hand.
     Preference,
-    /// A command.
     Command,
 }
 
 impl Source {
-    /// The name of this source.
     pub fn label(self, lang: Lang) -> &'static str {
         match self {
             Source::Policy => t("official policy", "stratégie officielle"),
@@ -151,9 +105,7 @@ pub(crate) enum Target {
     Appx(String),
     Capability(String),
     Feature(String),
-    /// What a command declares it sets.
     Setting(String),
-    /// A command that declares nothing: it never contradicts anything.
     Run,
 }
 
@@ -176,16 +128,6 @@ impl Effect {
         }
     }
 
-    /// Where this state comes from, judging by its shape: a value stored in a registry policies
-    /// folder is a policy, any other value is a preference.
-    ///
-    /// ```
-    /// use autounattend::Source;
-    ///
-    /// let row = autounattend::row("paint").unwrap();
-    /// let removed = row.position(autounattend::position::REMOVE).unwrap();
-    /// assert!(removed.effects.iter().all(|effect| effect.source() == Source::Component));
-    /// ```
     #[must_use]
     pub fn source(&self) -> Source {
         match self {

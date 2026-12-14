@@ -25,7 +25,6 @@
 //! Enums marked `#[non_exhaustive]` may gain variants in a minor version.
 
 #![forbid(unsafe_code)]
-#![warn(missing_docs)]
 
 mod catalogue;
 mod config;

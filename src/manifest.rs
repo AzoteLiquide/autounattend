@@ -14,13 +14,9 @@ pub(crate) const SCRIPT_DIRECTORY: &str = r"C:\Windows\Setup\Scripts";
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct Manifest {
-    /// The rows to apply as the system account.
     rows: Vec<ManifestRow>,
-    /// The scripts to run as the system account.
     system_scripts: Vec<ManifestScript>,
-    /// The programs to install with winget at first logon.
     programs: Vec<String>,
-    /// The scripts to run at first logon.
     first_logon_scripts: Vec<ManifestScript>,
 }
 
