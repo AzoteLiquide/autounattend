@@ -13,7 +13,7 @@ and French (`Lang::En`, `Lang::Fr`).
 
 ```toml
 [dependencies]
-autounattend = { git = "https://github.com/AzoteLiquide/autounattend" }
+autounattend = "0.1"
 ```
 
 ```rust
