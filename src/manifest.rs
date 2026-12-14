@@ -93,8 +93,6 @@ impl Manifest {
         !self.programs.is_empty() || !self.first_logon_scripts.is_empty() || self.checked_after_restart()
     }
 
-    /// Features, components and apps: Windows settles them at the restart that follows the
-    /// system phase and may undo them there, so the script reads their state again at first logon.
     fn checked_after_restart(&self) -> bool {
         self.rows.iter().flat_map(|row| &row.effects).any(|effect| {
             matches!(
@@ -172,7 +170,6 @@ mod tests {
 
     #[test]
     fn checked_after_restart() {
-        // the script and the library must agree on what is read again at first logon
         assert!(RUNNER.contains("@('feature', 'capability', 'appx') -contains $_.kind"));
         let first_logon = |id: &str, position: &str| {
             let mut draft = Draft::default();
