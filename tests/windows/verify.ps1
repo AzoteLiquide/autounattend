@@ -261,6 +261,51 @@ Check ($journal[-1] -match '3 failure') 'the last log line gives the total'
 $code = Invoke-Runner 'FirstLogon' $manifestPath $log $hive $work
 Check ($code -eq 0 -and (Test-Path "$scriptMarker.session")) 'first logon phase: script run'
 
+# What Windows settles at the restart is read again at first logon, against the real state of this Windows.
+Title 'Features, components and apps read again at first logon'
+$features = @(Get-WindowsOptionalFeature -Online)
+$on = @($features | Where-Object { $_.State -eq 'Enabled' })[0].FeatureName
+$off = @($features | Where-Object { $_.State -like 'Disabled*' })[0].FeatureName
+$installed = @(Get-WindowsCapability -Online | Where-Object { $_.State -eq 'Installed' })[0].Name
+$given = @(Get-AppxProvisionedPackage -Online | ForEach-Object { $_.DisplayName })[0]
+Write-Host "  on this Windows: feature on $on, feature off $off, component $installed, app $given"
+function Feature($name, $enabled) { return @{ kind = 'feature'; name = $name; enabled = $enabled } }
+$checkRows = @(
+    @{ id = 'held-on'; label = 'Feature on, wanted on'; effects = @((Feature $on $true)) },
+    @{ id = 'held-off'; label = 'Feature off, wanted off'; effects = @((Feature $off $false)) },
+    @{ id = 'undone-on'; label = 'Feature off, wanted on'; effects = @((Feature $off $true)) },
+    @{ id = 'undone-off'; label = 'Feature on, wanted off'; effects = @((Feature $on $false)) },
+    @{ id = 'unknown-on'; label = 'Unknown feature, wanted on'; effects = @((Feature 'Autounattend-MissingFeature' $true)) },
+    @{ id = 'unknown-off'; label = 'Unknown feature, wanted off'; effects = @((Feature 'Autounattend-MissingFeature' $false)) },
+    @{ id = 'left-component'; label = 'Component still installed'; effects = @(@{ kind = 'capability'; name = ($installed -split '~')[0] }) },
+    @{ id = 'absent'; label = 'App and component absent'; effects = @(
+            @{ kind = 'appx'; name = 'Autounattend.MissingApp' },
+            @{ kind = 'capability'; name = 'Autounattend.MissingCapability' }
+        )
+    },
+    @{ id = 'registry-only'; label = 'Not read again'; effects = @((Reg 'machine' 'SOFTWARE\AutounattendTest' 'Number' 'dword' 1)) }
+)
+$expected = @('undone-on', 'undone-off', 'unknown-on', 'left-component')
+if ($given) {
+    $checkRows += @{ id = 'left-app'; label = 'App still given to new accounts'; effects = @(@{ kind = 'appx'; name = $given }) }
+    $expected += 'left-app'
+}
+$checkManifest = Join-Path $work 'check.json'
+$checkLog = Join-Path $work 'check.log'
+Write-Json @{ rows = $checkRows; systemScripts = @(); programs = @('Autounattend.Missing.Program'); firstLogonScripts = @() } $checkManifest
+& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $runner -Phase FirstLogon -Manifest $checkManifest -Log $checkLog `
+    -ScriptDir $work -WingetTries 1
+Check ($LASTEXITCODE -eq 0) 'first logon phase with settings to read again: code 0'
+$checkJournal = @(Get-Content -LiteralPath $checkLog -Encoding UTF8)
+$checkJournal | ForEach-Object { Write-Host "    | $_" }
+$undone = @($checkJournal | Where-Object { $_ -match ' FAILED +(\S+) \[.*after the restart' } | ForEach-Object { $Matches[1] })
+Check ((($undone | Sort-Object) -join ',') -eq (($expected | Sort-Object) -join ',')) "the log names what is not in place, and only that: $($undone -join ', ')"
+$counted = $checkRows.Count - 1
+Check (@($checkJournal | Where-Object { $_ -match "checked after the restart: $counted setting\(s\), $($expected.Count) not in place" }).Count -eq 1) "the log counts $counted settings read again, $($expected.Count) not in place"
+# With winget on this Windows the unknown program fails; without it, winget is asked for once and not found.
+Check (@($checkJournal | Where-Object { $_ -match ' FAILED +(program Autounattend\.Missing\.Program|winget not found)' }).Count -eq 1) 'the unknown program is logged as a failure'
+Check ($checkJournal[-1] -match "end of phase FirstLogon : $($expected.Count + 1) failure") 'the last log line counts what is not in place and the program'
+
 # One user value and one machine value undone by hand.
 Title 'User values reset in the session'
 $null = & reg.exe load 'HKU\AutounattendCheck' $hive

@@ -11,7 +11,9 @@ param(
     [string]$ScriptDir = '',
     [string]$DefaultHive = (Join-Path $env:SystemDrive 'Users\Default\NTUSER.DAT'),
     [string]$UserRoot = 'AutounattendDefault',
-    [string]$SessionRoot = 'HKEY_CURRENT_USER'
+    [string]$SessionRoot = 'HKEY_CURRENT_USER',
+    # how many times winget is looked for, 5 seconds apart
+    [int]$WingetTries = 60
 )
 
 $ErrorActionPreference = 'Stop'
@@ -26,7 +28,9 @@ if (-not $Log) { $Log = Join-Path $here 'Autounattend.log' }
 $script:Failures = 0
 $script:ProvisionedApps = $null
 $script:Capabilities = $null
+$script:Features = $null
 $script:FeatureSource = $null
+$script:WingetNote = ''
 $ProgressPreference = 'SilentlyContinue'
 
 # a non-admin account cannot write the log, too bad
@@ -230,17 +234,104 @@ function Invoke-UserScript($Script) {
 
 # Programs
 
-function Wait-Winget {
-    # on the very first logon winget can take a few minutes to get registered
-    for ($try = 0; $try -lt 60; $try++) {
-        if (Get-Command winget.exe -ErrorAction SilentlyContinue) { return $true }
-        Start-Sleep -Seconds 5
+# The path of winget.exe, or '' while this account does not have it.
+function Find-Winget {
+    $command = Get-Command winget.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($command) { return [string]$command.Path }
+    if ($env:LOCALAPPDATA) {
+        $alias = Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps\winget.exe'
+        if (Test-Path -LiteralPath $alias) { return $alias }
     }
-    return $false
+    return ''
 }
 
-function Install-Program([string]$Id) {
-    Invoke-Checked 'winget.exe' @('install', '--id', $Id, '--exact', '--silent', '--disable-interactivity', '--accept-source-agreements', '--accept-package-agreements')
+# An account only has winget once App Installer is registered for it. At a first logon Windows
+# does that later, or never: ask for it, with the command of Microsoft's winget documentation.
+function Wait-Winget {
+    for ($try = 0; ; $try++) {
+        $found = Find-Winget
+        if ($found -or $try -ge $WingetTries) { return $found }
+        if ($try % 6 -eq 0) {
+            try {
+                Add-AppxPackage -RegisterByFamilyName -MainPackage 'Microsoft.DesktopAppInstaller_8wekyb3d8bbwe'
+                $script:WingetNote = ''
+            }
+            catch { $script:WingetNote = @($_.Exception.Message -split "`r?`n")[0] }
+        }
+        Start-Sleep -Seconds 5
+    }
+}
+
+function Install-Program([string]$Winget, [string]$Id) {
+    Invoke-Checked $Winget @('install', '--id', $Id, '--exact', '--silent', '--disable-interactivity', '--accept-source-agreements', '--accept-package-agreements')
+}
+
+# Check after the restart
+
+# Windows only settles features, components and apps at the restart that follows the System
+# phase, and may undo them there. Each function returns what it found wrong, or ''.
+
+function Test-FeatureEffect($Effect) {
+    if ($null -eq $script:Features) {
+        $read = @{}
+        foreach ($feature in @(Get-WindowsOptionalFeature -Online)) { $read[$feature.FeatureName] = [string]$feature.State }
+        $script:Features = $read
+    }
+    if (-not $script:Features.ContainsKey($Effect.name)) {
+        # a feature this Windows does not have is off
+        if ($Effect.enabled) { return "feature $($Effect.name) does not exist" } else { return '' }
+    }
+    $state = $script:Features[$Effect.name]
+    # Enabled, EnablePending / Disabled, DisablePending, DisabledWithPayloadRemoved
+    if ($Effect.enabled) { $wanted = 'Enable*' } else { $wanted = 'Disable*' }
+    if ($state -notlike $wanted) { return "feature $($Effect.name) is $state" }
+    return ''
+}
+
+function Test-CapabilityEffect($Effect) {
+    if ($null -eq $script:Capabilities) { $script:Capabilities = @(Get-WindowsCapability -Online) }
+    $left = @($script:Capabilities | Where-Object { $_.Name -like "$($Effect.name)*" -and $_.State -eq 'Installed' })
+    if ($left.Count -gt 0) { return "component $($left[0].Name) is still installed" }
+    return ''
+}
+
+function Test-AppxEffect($Effect) {
+    if ($null -eq $script:ProvisionedApps) { $script:ProvisionedApps = @(Get-AppxProvisionedPackage -Online) }
+    $left = @($script:ProvisionedApps | Where-Object { $_.DisplayName -eq $Effect.name })
+    if ($left.Count -gt 0) { return "app $($Effect.name) is still given to new accounts" }
+    if (@(Get-AppxPackage -Name $Effect.name).Count -gt 0) { return "app $($Effect.name) is installed for $([Environment]::UserName)" }
+    return ''
+}
+
+function Test-Effect($Effect) {
+    if ($Effect.kind -eq 'feature') { return Test-FeatureEffect $Effect }
+    if ($Effect.kind -eq 'capability') { return Test-CapabilityEffect $Effect }
+    if ($Effect.kind -eq 'appx') { return Test-AppxEffect $Effect }
+    return ''
+}
+
+function Test-Rows($Rows) {
+    $checked = 0
+    $undone = 0
+    foreach ($row in $Rows) {
+        $effects = @($row.effects | Where-Object { $_ -and (@('feature', 'capability', 'appx') -contains $_.kind) })
+        if ($effects.Count -eq 0) { continue }
+        $checked++
+        $found = @()
+        foreach ($effect in $effects) {
+            try {
+                $note = Test-Effect $effect
+                if ($note) { $found += $note }
+            }
+            catch { $found += "$($effect.kind) $($effect.name) could not be checked: $($_.Exception.Message)" }
+        }
+        if ($found.Count -gt 0) {
+            $undone++
+            $script:Failures++
+            Write-Log "FAILED  $($row.id) [$($row.label)] : after the restart, $($found -join ' ; ')"
+        }
+    }
+    if ($checked -gt 0) { Write-Log "checked after the restart: $checked setting(s), $undone not in place" }
 }
 
 # Per-user values of the session
@@ -340,17 +431,22 @@ if ($Phase -eq 'System') {
     }
 }
 else {
+    # the System phase logged what it asked for; this says what is left of it
+    Test-Rows @($list.rows)
     $programs = @($list.programs)
     if ($programs.Count -gt 0) {
-        if (Wait-Winget) {
+        $winget = Wait-Winget
+        if ($winget) {
             foreach ($program in $programs) {
                 $current = $program
-                Invoke-Step "program $program" { Install-Program $current }
+                Invoke-Step "program $program" { Install-Program $winget $current }
             }
         }
         else {
             $script:Failures += $programs.Count
-            Write-Log "FAILED  winget not found: no program installed ($($programs -join ', '))"
+            $why = ''
+            if ($script:WingetNote) { $why = " ; registering App Installer: $($script:WingetNote)" }
+            Write-Log "FAILED  winget not found: no program installed ($($programs -join ', '))$why"
         }
     }
     foreach ($userScript in @($list.firstLogonScripts)) {

@@ -78,10 +78,10 @@ pub fn generate(config: &Config) -> String {
                 .push(RUN_FOR_USER, "Reapply the per-user settings in this session");
         }
         if manifest.runs_at_first_logon() {
-            file.oobe_system
-                .shell_setup
-                .first_logon_commands
-                .push(RUN_AT_FIRST_LOGON, "Install the programs and run the scripts");
+            file.oobe_system.shell_setup.first_logon_commands.push(
+                RUN_AT_FIRST_LOGON,
+                "Check the settings, install the programs and run the scripts",
+            );
         }
     }
     file.to_xml()
