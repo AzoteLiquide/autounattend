@@ -1,0 +1,754 @@
+<?xml version="1.0" encoding="utf-8"?>
+<unattend xmlns="urn:schemas-microsoft-com:unattend" xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State">
+  <settings pass="windowsPE">
+    <component name="Microsoft-Windows-International-Core-WinPE" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
+      <SetupUILanguage>
+        <UILanguage>fr-FR</UILanguage>
+      </SetupUILanguage>
+      <InputLocale>040c:0000040c</InputLocale>
+      <SystemLocale>fr-FR</SystemLocale>
+      <UILanguage>fr-FR</UILanguage>
+      <UserLocale>fr-FR</UserLocale>
+    </component>
+    <component name="Microsoft-Windows-Setup" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
+      <DiskConfiguration>
+        <Disk wcm:action="add">
+          <DiskID>0</DiskID>
+          <WillWipeDisk>true</WillWipeDisk>
+          <CreatePartitions>
+            <CreatePartition wcm:action="add">
+              <Order>1</Order>
+              <Type>EFI</Type>
+              <Size>300</Size>
+            </CreatePartition>
+            <CreatePartition wcm:action="add">
+              <Order>2</Order>
+              <Type>MSR</Type>
+              <Size>16</Size>
+            </CreatePartition>
+            <CreatePartition wcm:action="add">
+              <Order>3</Order>
+              <Type>Primary</Type>
+              <Extend>true</Extend>
+            </CreatePartition>
+          </CreatePartitions>
+          <ModifyPartitions>
+            <ModifyPartition wcm:action="add">
+              <Order>1</Order>
+              <PartitionID>1</PartitionID>
+              <Label>System</Label>
+              <Format>FAT32</Format>
+            </ModifyPartition>
+            <ModifyPartition wcm:action="add">
+              <Order>2</Order>
+              <PartitionID>2</PartitionID>
+            </ModifyPartition>
+            <ModifyPartition wcm:action="add">
+              <Order>3</Order>
+              <PartitionID>3</PartitionID>
+              <Label>Windows</Label>
+              <Letter>C</Letter>
+              <Format>NTFS</Format>
+            </ModifyPartition>
+          </ModifyPartitions>
+        </Disk>
+        <WillShowUI>OnError</WillShowUI>
+      </DiskConfiguration>
+      <ImageInstall>
+        <OSImage>
+          <InstallTo>
+            <DiskID>0</DiskID>
+            <PartitionID>3</PartitionID>
+          </InstallTo>
+          <Compact>true</Compact>
+        </OSImage>
+      </ImageInstall>
+      <UserData>
+        <ProductKey>
+          <Key>VK7JG-NPHTM-C97JM-9MPGT-3V66T</Key>
+          <WillShowUI>OnError</WillShowUI>
+        </ProductKey>
+        <AcceptEula>true</AcceptEula>
+      </UserData>
+      <RunSynchronous>
+        <RunSynchronousCommand wcm:action="add">
+          <Order>1</Order>
+          <Path>reg.exe add HKLM\SYSTEM\Setup\LabConfig /v BypassTPMCheck /t REG_DWORD /d 1 /f</Path>
+          <Description>Skip the TPM 2.0 check</Description>
+        </RunSynchronousCommand>
+        <RunSynchronousCommand wcm:action="add">
+          <Order>2</Order>
+          <Path>reg.exe add HKLM\SYSTEM\Setup\LabConfig /v BypassSecureBootCheck /t REG_DWORD /d 1 /f</Path>
+          <Description>Skip the Secure Boot check</Description>
+        </RunSynchronousCommand>
+        <RunSynchronousCommand wcm:action="add">
+          <Order>3</Order>
+          <Path>reg.exe add HKLM\SYSTEM\Setup\LabConfig /v BypassRAMCheck /t REG_DWORD /d 1 /f</Path>
+          <Description>Skip the 4 GB memory check</Description>
+        </RunSynchronousCommand>
+        <RunSynchronousCommand wcm:action="add">
+          <Order>4</Order>
+          <Path>reg.exe add HKLM\SYSTEM\Setup\LabConfig /v BypassCPUCheck /t REG_DWORD /d 1 /f</Path>
+          <Description>Skip the supported CPU check</Description>
+        </RunSynchronousCommand>
+        <RunSynchronousCommand wcm:action="add">
+          <Order>5</Order>
+          <Path>reg.exe add HKLM\SYSTEM\Setup\LabConfig /v BypassStorageCheck /t REG_DWORD /d 1 /f</Path>
+          <Description>Skip the 64 GB storage check</Description>
+        </RunSynchronousCommand>
+      </RunSynchronous>
+    </component>
+  </settings>
+  <settings pass="specialize">
+    <component name="Microsoft-Windows-Shell-Setup" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
+      <ComputerName>PC-SALON</ComputerName>
+      <TimeZone>Romance Standard Time</TimeZone>
+    </component>
+    <component name="Microsoft-Windows-Deployment" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
+      <RunSynchronous>
+        <RunSynchronousCommand wcm:action="add">
+          <Order>1</Order>
+          <Path>powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$x=[xml]::new();$x.Load('C:\Windows\Panther\unattend.xml');foreach($f in $x.unattend.Autounattend.File){$null=mkdir (Split-Path $f.path) -Force;[IO.File]::WriteAllText($f.path,$f.InnerText)}"</Path>
+          <Description>Extract the embedded files</Description>
+        </RunSynchronousCommand>
+        <RunSynchronousCommand wcm:action="add">
+          <Order>2</Order>
+          <Path>powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File C:\Windows\Setup\Scripts\Autounattend.ps1 -Phase System</Path>
+          <Description>Apply the settings</Description>
+        </RunSynchronousCommand>
+      </RunSynchronous>
+    </component>
+  </settings>
+  <settings pass="oobeSystem">
+    <component name="Microsoft-Windows-International-Core" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
+      <InputLocale>040c:0000040c</InputLocale>
+      <SystemLocale>fr-FR</SystemLocale>
+      <UILanguage>fr-FR</UILanguage>
+      <UserLocale>fr-FR</UserLocale>
+    </component>
+    <component name="Microsoft-Windows-Shell-Setup" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
+      <OOBE>
+        <ProtectYourPC>3</ProtectYourPC>
+        <HideEULAPage>true</HideEULAPage>
+        <HideOnlineAccountScreens>true</HideOnlineAccountScreens>
+        <HideWirelessSetupInOOBE>true</HideWirelessSetupInOOBE>
+      </OOBE>
+      <UserAccounts>
+        <LocalAccounts>
+          <LocalAccount wcm:action="add">
+            <Name>Camille</Name>
+            <DisplayName>Camille</DisplayName>
+            <Group>Administrators</Group>
+            <Password>
+              <Value>UABhAHMAcwB3AG8AcgBkAA==</Value>
+              <PlainText>false</PlainText>
+            </Password>
+          </LocalAccount>
+          <LocalAccount wcm:action="add">
+            <Name>Zo&#xE9;</Name>
+            <DisplayName>Zo&#xE9;</DisplayName>
+            <Group>Users</Group>
+            <Password>
+              <Value>cwBlAGMAcgBlAHQAUABhAHMAcwB3AG8AcgBkAA==</Value>
+              <PlainText>false</PlainText>
+            </Password>
+          </LocalAccount>
+        </LocalAccounts>
+      </UserAccounts>
+      <AutoLogon>
+        <Enabled>true</Enabled>
+        <Username>Camille</Username>
+        <Password>
+          <Value>UABhAHMAcwB3AG8AcgBkAA==</Value>
+          <PlainText>false</PlainText>
+        </Password>
+        <LogonCount>1</LogonCount>
+      </AutoLogon>
+      <FirstLogonCommands>
+        <SynchronousCommand wcm:action="add">
+          <Order>1</Order>
+          <CommandLine>powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File C:\Windows\Setup\Scripts\Autounattend.ps1 -Phase User</CommandLine>
+          <Description>Reapply the per-user settings in this session</Description>
+        </SynchronousCommand>
+        <SynchronousCommand wcm:action="add">
+          <Order>2</Order>
+          <CommandLine>powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\Windows\Setup\Scripts\Autounattend.ps1 -Phase FirstLogon</CommandLine>
+          <Description>Install the programs and run the scripts</Description>
+        </SynchronousCommand>
+      </FirstLogonCommands>
+    </component>
+  </settings>
+  <Autounattend xmlns="urn:autounattend">
+    <File path="C:\Windows\Setup\Scripts\Autounattend.ps1"># Applies Autounattend.json: the script never changes, only the list does.
+# -Phase System (specialize pass), User (first logon of every account), FirstLogon.
+# ASCII only: PowerShell 5.1 reads a script without a BOM as ANSI.
+
+param(
+    [Parameter(Mandatory = $true)]
+    [ValidateSet('System', 'User', 'FirstLogon')]
+    [string]$Phase,
+    [string]$Manifest = '',
+    [string]$Log = '',
+    [string]$ScriptDir = '',
+    [string]$DefaultHive = (Join-Path $env:SystemDrive 'Users\Default\NTUSER.DAT'),
+    [string]$UserRoot = 'AutounattendDefault',
+    [string]$SessionRoot = 'HKEY_CURRENT_USER'
+)
+
+$ErrorActionPreference = 'Stop'
+
+# the script folder is not known yet inside param() on PS 5.1, so read it here
+$self = $MyInvocation.MyCommand.Path
+$here = Split-Path -Parent $self
+if (-not $ScriptDir) { $ScriptDir = $here }
+if (-not $Manifest) { $Manifest = Join-Path $here 'Autounattend.json' }
+if (-not $Log) { $Log = Join-Path $here 'Autounattend.log' }
+
+$script:Failures = 0
+$script:ProvisionedApps = $null
+$script:Capabilities = $null
+$script:FeatureSource = $null
+$ProgressPreference = 'SilentlyContinue'
+
+# a non-admin account cannot write the log, too bad
+function Write-Log([string]$Text) {
+    $line = '{0} {1}' -f (Get-Date -Format 's'), $Text
+    try { Add-Content -LiteralPath $Log -Value $line -Encoding UTF8 } catch { }
+}
+
+function Invoke-Step([string]$Name, [scriptblock]$Action) {
+    try {
+        $note = &amp; $Action
+        if ($note) { Write-Log "OK      $Name ($note)" } else { Write-Log "OK      $Name" }
+    }
+    catch {
+        $script:Failures++
+        Write-Log "FAILED  $Name : $($_.Exception.Message)"
+    }
+}
+
+function ConvertTo-Argument([string]$Value) {
+    if ($Value -ne '' -and $Value -notmatch '[\s"]') { return $Value }
+    $escaped = $Value -replace '(\\*)"', '$1$1\"' -replace '(\\+)$', '$1$1'
+    return '"' + $escaped + '"'
+}
+
+# Only the exit code counts: reg.exe writes its success message to stderr.
+function Invoke-Native([string]$File, [string[]]$Arguments) {
+    $start = New-Object System.Diagnostics.ProcessStartInfo
+    $start.FileName = $File
+    $start.Arguments = (@($Arguments | ForEach-Object { ConvertTo-Argument $_ }) -join ' ')
+    $start.UseShellExecute = $false
+    $start.CreateNoWindow = $true
+    $process = [System.Diagnostics.Process]::Start($start)
+    $process.WaitForExit()
+    return $process.ExitCode
+}
+
+function Invoke-Checked([string]$File, [string[]]$Arguments) {
+    $code = Invoke-Native $File $Arguments
+    if ($code -ne 0) { throw "$File exited with code $code" }
+}
+
+# Effects
+
+function Open-RegKey([string]$Path) {
+    $root, $rest = $Path -split '\\', 2
+    switch ($root) {
+        'HKEY_LOCAL_MACHINE' { $base = [Microsoft.Win32.Registry]::LocalMachine }
+        'HKEY_USERS' { $base = [Microsoft.Win32.Registry]::Users }
+        'HKEY_CURRENT_USER' { $base = [Microsoft.Win32.Registry]::CurrentUser }
+        default { throw "unknown registry root: $root" }
+    }
+    return $base.OpenSubKey($rest, $true)
+}
+
+function Set-RegEffect($Effect, [string]$UserPrefix = "HKEY_USERS\$UserRoot") {
+    if ($Effect.hive -eq 'user') { $prefix = $UserPrefix } else { $prefix = 'HKEY_LOCAL_MACHINE' }
+    $path = "$prefix\$($Effect.key)"
+    switch ($Effect.value.type) {
+        'absent' {
+            $key = Open-RegKey $path
+            if ($key) {
+                try { $key.DeleteValue($Effect.name, $false) } finally { $key.Close() }
+            }
+        }
+        'dword' {
+            # unsigned dword -&gt; int32
+            $bytes = [BitConverter]::GetBytes([uint32]$Effect.value.data)
+            $signed = [BitConverter]::ToInt32($bytes, 0)
+            [Microsoft.Win32.Registry]::SetValue($path, $Effect.name, $signed, [Microsoft.Win32.RegistryValueKind]::DWord)
+        }
+        'sz' {
+            [Microsoft.Win32.Registry]::SetValue($path, $Effect.name, [string]$Effect.value.data, [Microsoft.Win32.RegistryValueKind]::String)
+        }
+        'binary' {
+            [Microsoft.Win32.Registry]::SetValue($path, $Effect.name, [byte[]]$Effect.value.data, [Microsoft.Win32.RegistryValueKind]::Binary)
+        }
+        default { throw "unknown value type: $($Effect.value.type)" }
+    }
+}
+
+function Set-ServiceEffect($Effect) {
+    $codes = @{ automatic = 2; manual = 3; disabled = 4 }
+    if (-not $codes.ContainsKey($Effect.start)) { throw "unknown start mode: $($Effect.start)" }
+    $key = "SYSTEM\CurrentControlSet\Services\$($Effect.name)"
+    if (-not (Test-Path -LiteralPath "HKLM:\$key")) { throw "service $($Effect.name) does not exist" }
+    # takes effect at the next boot, right after the specialize pass
+    [Microsoft.Win32.Registry]::SetValue("HKEY_LOCAL_MACHINE\$key", 'Start', [int]$codes[$Effect.start], [Microsoft.Win32.RegistryValueKind]::DWord)
+}
+
+function Set-TaskEffect($Effect) {
+    $task = Get-ScheduledTask -TaskPath $Effect.path -TaskName $Effect.name -ErrorAction SilentlyContinue
+    if (-not $task) { return }
+    if ($Effect.state -eq 'absent') {
+        Unregister-ScheduledTask -TaskPath $Effect.path -TaskName $Effect.name -Confirm:$false
+    }
+    else {
+        $null = Disable-ScheduledTask -TaskPath $Effect.path -TaskName $Effect.name
+    }
+}
+
+function Set-AppxEffect($Effect) {
+    if ($null -eq $script:ProvisionedApps) { $script:ProvisionedApps = @(Get-AppxProvisionedPackage -Online) }
+    $found = @($script:ProvisionedApps | Where-Object { $_.DisplayName -eq $Effect.name })
+    foreach ($package in $found) {
+        $null = Remove-AppxProvisionedPackage -Online -AllUsers -PackageName $package.PackageName
+        # two rows may target the same app
+        $script:ProvisionedApps = @($script:ProvisionedApps | Where-Object { $_.PackageName -ne $package.PackageName })
+    }
+}
+
+function Set-CapabilityEffect($Effect) {
+    if ($null -eq $script:Capabilities) { $script:Capabilities = @(Get-WindowsCapability -Online) }
+    $found = @($script:Capabilities | Where-Object { $_.Name -like "$($Effect.name)*" -and $_.State -eq 'Installed' })
+    foreach ($capability in $found) {
+        $null = Remove-WindowsCapability -Online -Name $capability.Name
+    }
+}
+
+# sources\sxs on the install media (for .NET 3.5), or '' if not found
+function Find-FeatureSource {
+    foreach ($drive in [IO.DriveInfo]::GetDrives()) {
+        if (-not $drive.IsReady) { continue }
+        $candidate = Join-Path $drive.RootDirectory.FullName 'sources\sxs'
+        if (Test-Path -LiteralPath $candidate) { return $candidate }
+    }
+    return ''
+}
+
+function Set-FeatureEffect($Effect) {
+    if (-not $Effect.enabled) {
+        $null = Disable-WindowsOptionalFeature -Online -FeatureName $Effect.name -NoRestart -WarningAction SilentlyContinue
+        return
+    }
+    # -LimitAccess, otherwise it waits forever for Windows Update during setup
+    if ($null -eq $script:FeatureSource) { $script:FeatureSource = [string](Find-FeatureSource) }
+    if ($script:FeatureSource) {
+        $null = Enable-WindowsOptionalFeature -Online -FeatureName $Effect.name -All -NoRestart -LimitAccess -Source $script:FeatureSource -WarningAction SilentlyContinue
+    }
+    else {
+        $null = Enable-WindowsOptionalFeature -Online -FeatureName $Effect.name -All -NoRestart -LimitAccess -WarningAction SilentlyContinue
+    }
+}
+
+function Invoke-RunEffect($Effect) {
+    Invoke-Checked $Effect.file @($Effect.args)
+}
+
+function Invoke-Effect($Effect) {
+    switch ($Effect.kind) {
+        'reg' { Set-RegEffect $Effect }
+        'service' { Set-ServiceEffect $Effect }
+        'task' { Set-TaskEffect $Effect }
+        'appx' { Set-AppxEffect $Effect }
+        'capability' { Set-CapabilityEffect $Effect }
+        'feature' { Set-FeatureEffect $Effect }
+        'run' { Invoke-RunEffect $Effect }
+        default { throw "unknown effect: $($Effect.kind)" }
+    }
+}
+
+function Invoke-Row($Row) {
+    $errors = @()
+    foreach ($effect in @($Row.effects)) {
+        try { Invoke-Effect $effect } catch { $errors += "$($effect.kind) : $($_.Exception.Message)" }
+    }
+    if ($errors.Count -gt 0) { throw ($errors -join ' ; ') }
+}
+
+# User scripts
+
+function Invoke-UserScript($Script) {
+    $file = Join-Path $ScriptDir ('{0}.{1}' -f $Script.name, $Script.kind)
+    # the XML only keeps LF
+    $text = ([string]$Script.content) -replace "`r?`n", "`r`n"
+    switch ($Script.kind) {
+        'ps1' {
+            # BOM so non-ASCII text survives
+            [IO.File]::WriteAllText($file, $text, (New-Object Text.UTF8Encoding($true)))
+            Invoke-Checked 'powershell.exe' @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $file)
+        }
+        'cmd' {
+            # cmd.exe reads batch files in the OEM code page
+            $encoding = [Text.Encoding]::Default
+            try {
+                $page = (Get-ItemProperty -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Control\Nls\CodePage').OEMCP
+                $encoding = [Text.Encoding]::GetEncoding([int]$page)
+            }
+            catch { }
+            [IO.File]::WriteAllText($file, $text, $encoding)
+            Invoke-Checked 'cmd.exe' @('/c', $file)
+        }
+        'reg' {
+            if ($text -notmatch '^\s*Windows Registry Editor') { $text = "Windows Registry Editor Version 5.00`r`n`r`n$text" }
+            [IO.File]::WriteAllText($file, $text, [Text.Encoding]::Unicode)
+            Invoke-Checked 'reg.exe' @('import', $file)
+        }
+        default { throw "unknown script kind: $($Script.kind)" }
+    }
+}
+
+# Programs
+
+function Wait-Winget {
+    # on the very first logon winget can take a few minutes to get registered
+    for ($try = 0; $try -lt 60; $try++) {
+        if (Get-Command winget.exe -ErrorAction SilentlyContinue) { return $true }
+        Start-Sleep -Seconds 5
+    }
+    return $false
+}
+
+function Install-Program([string]$Id) {
+    Invoke-Checked 'winget.exe' @('install', '--id', $Id, '--exact', '--silent', '--disable-interactivity', '--accept-source-agreements', '--accept-package-agreements')
+}
+
+# Per-user values of the session
+
+function Test-SessionValue($Effect) {
+    $marker = 'Autounattend-missing-value-7f3a91'
+    $found = [Microsoft.Win32.Registry]::GetValue("$SessionRoot\$($Effect.key)", $Effect.name, $marker)
+    $missing = ($null -eq $found) -or (($found -is [string]) -and ($found -ceq $marker))
+    if ($Effect.value.type -eq 'absent') { return $missing }
+    if ($missing) { return $false }
+    switch ($Effect.value.type) {
+        'dword' {
+            $bytes = [BitConverter]::GetBytes([uint32]$Effect.value.data)
+            return ($found -is [int]) -and ($found -eq [BitConverter]::ToInt32($bytes, 0))
+        }
+        'sz' { return ($found -is [string]) -and ($found -ceq [string]$Effect.value.data) }
+        'binary' { return (@($found) -join ',') -eq (@($Effect.value.data) -join ',') }
+        default { throw "unknown value type: $($Effect.value.type)" }
+    }
+}
+
+# Main
+
+if ($Phase -eq 'User') {
+    # Windows overwrites some values when it creates the account (theme, search box): set them again.
+    try { $list = Get-Content -LiteralPath $Manifest -Raw -Encoding UTF8 | ConvertFrom-Json } catch { exit 0 }
+    # runs twice on the first logon (FirstLogonCommands + RunOnce), hence the mutex
+    $turn = New-Object Threading.Mutex($false, 'Local\AutounattendUser')
+    try { $null = $turn.WaitOne(120000) } catch { }
+    $set = 0
+    $failed = 0
+    foreach ($effect in @($list.rows | ForEach-Object { $_.effects } | Where-Object { $_.kind -eq 'reg' -and $_.hive -eq 'user' })) {
+        try {
+            if (-not (Test-SessionValue $effect)) {
+                Set-RegEffect $effect $SessionRoot
+                $set++
+            }
+        }
+        catch { $failed++ }
+    }
+    Write-Log "=== Autounattend, phase User ($([Environment]::UserName)): $set value(s) reset, $failed failure(s) ==="
+    # explorer only reads these values when it starts
+    if (($set -gt 0) -and ($SessionRoot -eq 'HKEY_CURRENT_USER')) {
+        $session = (Get-Process -Id $PID).SessionId
+        $shells = @(Get-Process -Name explorer -ErrorAction SilentlyContinue | Where-Object { $_.SessionId -eq $session })
+        if ($shells.Count -gt 0) {
+            $shells | Stop-Process -Force -ErrorAction SilentlyContinue
+            # Windows normally restarts it by itself
+            Start-Sleep -Seconds 5
+            $back = @(Get-Process -Name explorer -ErrorAction SilentlyContinue | Where-Object { $_.SessionId -eq $session })
+            if ($back.Count -eq 0) { Start-Process -FilePath (Join-Path $env:SystemRoot 'explorer.exe') }
+        }
+    }
+    exit 0
+}
+
+Write-Log "=== Autounattend, phase $Phase ==="
+try {
+    $list = Get-Content -LiteralPath $Manifest -Raw -Encoding UTF8 | ConvertFrom-Json
+}
+catch {
+    Write-Log "FAILED  reading the list: $($_.Exception.Message)"
+    exit 0
+}
+
+if ($Phase -eq 'System') {
+    $rows = @($list.rows)
+    $needsUserHive = @($rows | ForEach-Object { $_.effects } | Where-Object { $_.kind -eq 'reg' -and $_.hive -eq 'user' }).Count -gt 0
+    $hiveLoaded = $false
+    if ($needsUserHive) {
+        if ((Invoke-Native 'reg.exe' @('load', "HKU\$UserRoot", $DefaultHive)) -eq 0) { $hiveLoaded = $true }
+        else { Write-Log "FAILED  loading the default profile ($DefaultHive): per-user settings will fail" }
+    }
+    try {
+        foreach ($row in $rows) {
+            $current = $row
+            Invoke-Step "$($row.id) [$($row.label)]" { Invoke-Row $current }
+        }
+        if ($hiveLoaded) {
+            Invoke-Step 'per-user settings reapplied at the first logon of every account' {
+                $command = 'powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "{0}" -Phase User' -f $self
+                [Microsoft.Win32.Registry]::SetValue("HKEY_USERS\$UserRoot\Software\Microsoft\Windows\CurrentVersion\RunOnce", 'Autounattend', $command, [Microsoft.Win32.RegistryValueKind]::String)
+            }
+        }
+    }
+    finally {
+        if ($hiveLoaded) {
+            # otherwise reg unload fails
+            [GC]::Collect()
+            [GC]::WaitForPendingFinalizers()
+            if ((Invoke-Native 'reg.exe' @('unload', "HKU\$UserRoot")) -ne 0) { Write-Log "FAILED  unloading the default profile" }
+        }
+    }
+    foreach ($userScript in @($list.systemScripts)) {
+        $current = $userScript
+        Invoke-Step "script $($userScript.name).$($userScript.kind)" { Invoke-UserScript $current }
+    }
+}
+else {
+    $programs = @($list.programs)
+    if ($programs.Count -gt 0) {
+        if (Wait-Winget) {
+            foreach ($program in $programs) {
+                $current = $program
+                Invoke-Step "program $program" { Install-Program $current }
+            }
+        }
+        else {
+            $script:Failures += $programs.Count
+            Write-Log "FAILED  winget not found: no program installed ($($programs -join ', '))"
+        }
+    }
+    foreach ($userScript in @($list.firstLogonScripts)) {
+        $current = $userScript
+        Invoke-Step "script $($userScript.name).$($userScript.kind)" { Invoke-UserScript $current }
+    }
+}
+
+Write-Log "=== end of phase $Phase : $($script:Failures) failure(s) ==="
+exit 0
+</File>
+    <File path="C:\Windows\Setup\Scripts\Autounattend.json">{
+  "rows": [
+    {
+      "id": "install.local-account",
+      "label": "Microsoft account not required",
+      "effects": [
+        {
+          "kind": "reg",
+          "hive": "machine",
+          "key": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\OOBE",
+          "name": "BypassNRO",
+          "value": {
+            "type": "dword",
+            "data": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "paint",
+      "label": "Paint",
+      "effects": [
+        {
+          "kind": "appx",
+          "name": "Microsoft.Paint"
+        }
+      ]
+    },
+    {
+      "id": "windows-media-player-legacy",
+      "label": "Windows Media Player Legacy",
+      "effects": [
+        {
+          "kind": "capability",
+          "name": "Media.WindowsMediaPlayer"
+        }
+      ]
+    },
+    {
+      "id": "print-to-pdf",
+      "label": "Microsoft Print to PDF",
+      "effects": [
+        {
+          "kind": "feature",
+          "name": "Printing-PrintToPDFServices-Features",
+          "enabled": false
+        }
+      ]
+    },
+    {
+      "id": "offline-maps",
+      "label": "Offline maps",
+      "effects": [
+        {
+          "kind": "task",
+          "path": "\\Microsoft\\Windows\\Maps\\",
+          "name": "MapsUpdateTask",
+          "state": "absent"
+        },
+        {
+          "kind": "task",
+          "path": "\\Microsoft\\Windows\\Maps\\",
+          "name": "MapsToastTask",
+          "state": "absent"
+        }
+      ]
+    },
+    {
+      "id": "hyper-v",
+      "label": "Hyper-V",
+      "effects": [
+        {
+          "kind": "feature",
+          "name": "Microsoft-Hyper-V-All",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "id": "search-box",
+      "label": "Search",
+      "effects": [
+        {
+          "kind": "reg",
+          "hive": "user",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Search",
+          "name": "SearchboxTaskbarMode",
+          "value": {
+            "type": "dword",
+            "data": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "file-extensions",
+      "label": "File name extensions",
+      "effects": [
+        {
+          "kind": "reg",
+          "hive": "user",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "HideFileExt",
+          "value": {
+            "type": "dword",
+            "data": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "privacy-questions-at-setup",
+      "label": "Privacy questions during first setup",
+      "effects": [
+        {
+          "kind": "reg",
+          "hive": "machine",
+          "key": "SOFTWARE\\Policies\\Microsoft\\Windows\\OOBE",
+          "name": "DisablePrivacyExperience",
+          "value": {
+            "type": "dword",
+            "data": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "send-usage-statistics",
+      "label": "Send usage statistics to Microsoft (telemetry)",
+      "effects": [
+        {
+          "kind": "reg",
+          "hive": "machine",
+          "key": "SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+          "name": "AllowTelemetry",
+          "value": {
+            "type": "dword",
+            "data": 0
+          }
+        },
+        {
+          "kind": "service",
+          "name": "DiagTrack",
+          "start": "disabled"
+        }
+      ]
+    },
+    {
+      "id": "wifi-adapter-power-saving",
+      "label": "Wi-Fi adapter power saving",
+      "effects": [
+        {
+          "kind": "run",
+          "sets": "l'\u00e9conomie d'\u00e9nergie de la carte Wi-Fi sur batterie",
+          "file": "powercfg.exe",
+          "args": [
+            "/setdcvalueindex",
+            "SCHEME_CURRENT",
+            "19cbb8fa-5279-450e-9fac-8a3d5fedd0c1",
+            "12bbebe6-58d6-4636-95bb-3217ef867c1a",
+            "0"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Spooler",
+      "label": "Print Spooler",
+      "effects": [
+        {
+          "kind": "service",
+          "name": "Spooler",
+          "start": "disabled"
+        }
+      ]
+    },
+    {
+      "id": "WSearch",
+      "label": "Search indexing",
+      "effects": [
+        {
+          "kind": "service",
+          "name": "WSearch",
+          "start": "manual"
+        }
+      ]
+    }
+  ],
+  "systemScripts": [
+    {
+      "name": "setting",
+      "kind": "reg",
+      "content": "[HKEY_LOCAL_MACHINE\\SOFTWARE\\Exemple]\n\"Valeur\"=dword:00000001\n"
+    }
+  ],
+  "programs": [
+    "Mozilla.Firefox",
+    "7zip.7zip"
+  ],
+  "firstLogonScripts": [
+    {
+      "name": "welcome",
+      "kind": "ps1",
+      "content": "Write-Host 'Install\u00e9 &lt; &amp; &gt; avec succ\u00e8s'\n"
+    }
+  ]
+}</File>
+  </Autounattend>
+</unattend>

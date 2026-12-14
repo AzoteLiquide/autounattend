@@ -1,0 +1,36 @@
+{
+  "install": {
+    "arch": "amd64",
+    "language": "fr-FR",
+    "keyboard": "040c:0000040c",
+    "time_zone": "Romance Standard Time",
+    "computer_name": "PC-SALON",
+    "license": { "edition": "pro" },
+    "accounts": [
+      { "name": "Camille", "password": "", "admin": true, "autologon": true },
+      { "name": "Zoé", "password": "secret", "admin": false }
+    ],
+    "disk": { "wipe": { "number": 0, "firmware": "uefi" } },
+    "compact_os": true
+  },
+  "bypass": { "tpm": true, "secure_boot": true, "ram": true, "cpu": true, "storage": true, "microsoft_account": true },
+  "choices": {
+    "paint": "remove",
+    "windows-media-player-legacy": "remove",
+    "print-to-pdf": "remove",
+    "offline-maps": "remove",
+    "hyper-v": "add",
+    "file-extensions": "on",
+    "search-box": "icon",
+    "send-usage-statistics": "off",
+    "privacy-questions-at-setup": "off",
+    "wifi-adapter-power-saving": "off",
+    "WSearch": "manual",
+    "Spooler": "disabled"
+  },
+  "programs": ["Mozilla.Firefox", "7zip.7zip"],
+  "scripts": [
+    { "name": "welcome", "moment": "first_logon", "kind": "ps1", "content": "Write-Host 'Installé < & > avec succès'\n" },
+    { "name": "setting", "moment": "system", "kind": "reg", "content": "[HKEY_LOCAL_MACHINE\\SOFTWARE\\Exemple]\n\"Valeur\"=dword:00000001\n" }
+  ]
+}

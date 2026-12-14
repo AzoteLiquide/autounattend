@@ -1,0 +1,3 @@
+# Files embedded in the XML keep LF line endings everywhere,
+# so the output is the same on Windows and on Linux.
+* text=auto eol=lf

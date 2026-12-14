@@ -1,0 +1,2 @@
+# Catalogue rows fit on lines longer than the usual width.
+max_width = 120

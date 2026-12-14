@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- L'enveloppe d'un fichier de réponses : la racine, les passes et l'en-tête des composants.
+     Le contenu des composants n'est pas décrit ici : il l'est par les types de src/unattend,
+     contrôlés contre la documentation de Microsoft (tests/documentation.py). -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="urn:schemas-microsoft-com:unattend"
+           targetNamespace="urn:schemas-microsoft-com:unattend" elementFormDefault="qualified">
+  <xs:element name="unattend">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="settings" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="component" minOccurs="1" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:any namespace="##targetNamespace" processContents="lax" minOccurs="1" maxOccurs="unbounded"/>
+                  </xs:sequence>
+                  <xs:attribute name="name" use="required">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string"><xs:pattern value="Microsoft-Windows-[A-Za-z-]+"/></xs:restriction>
+                    </xs:simpleType>
+                  </xs:attribute>
+                  <xs:attribute name="processorArchitecture" use="required">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string"><xs:enumeration value="amd64"/><xs:enumeration value="arm64"/></xs:restriction>
+                    </xs:simpleType>
+                  </xs:attribute>
+                  <xs:attribute name="publicKeyToken" use="required" fixed="31bf3856ad364e35"/>
+                  <xs:attribute name="language" use="required" fixed="neutral"/>
+                  <xs:attribute name="versionScope" use="required" fixed="nonSxS"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+            <xs:attribute name="pass" use="required">
+              <xs:simpleType>
+                <xs:restriction base="xs:string">
+                  <xs:enumeration value="windowsPE"/>
+                  <xs:enumeration value="specialize"/>
+                  <xs:enumeration value="oobeSystem"/>
+                </xs:restriction>
+              </xs:simpleType>
+            </xs:attribute>
+          </xs:complexType>
+        </xs:element>
+        <!-- Les fichiers embarqués, hors de l'espace de noms de Microsoft. -->
+        <xs:any namespace="##other" processContents="lax" minOccurs="0" maxOccurs="1"/>
+      </xs:sequence>
+    </xs:complexType>
+    <!-- Une passe n'apparaît qu'une fois. -->
+    <xs:unique name="une-passe-une-fois">
+      <xs:selector xpath="u:settings" xmlns:u="urn:schemas-microsoft-com:unattend"/>
+      <xs:field xpath="@pass"/>
+    </xs:unique>
+  </xs:element>
+</xs:schema>
