@@ -1,5 +1,3 @@
-//! The desired states.
-
 use serde::Serialize;
 
 use crate::text::{Lang, t};
@@ -186,8 +184,6 @@ impl Effect {
         }
     }
 }
-
-// Helpers to write an effect in a few words
 
 pub(crate) fn machine(key: &'static str, name: &'static str, value: RegValue) -> Effect {
     Effect::Reg {

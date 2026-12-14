@@ -1,5 +1,3 @@
-//! Texts shown to the user, in every supported language.
-
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, Serialize, Deserialize)]

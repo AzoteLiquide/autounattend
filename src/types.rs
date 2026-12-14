@@ -1,5 +1,3 @@
-//! Validated values.
-
 use std::fmt;
 use std::str::FromStr;
 
@@ -219,7 +217,6 @@ fn check_account_name(text: &str) -> Result<String, InvalidValue> {
             format!("le nom de compte \"{name}\" dépasse 20 caractères"),
         ));
     }
-    // The last two may not appear in an XML file
     let unwritable = |c: &char| c.is_control() || matches!(c, '\u{FFFE}' | '\u{FFFF}');
     if let Some(bad) = name.chars().find(|c| ACCOUNT_FORBIDDEN.contains(c) || unwritable(c)) {
         return Err(InvalidValue::new(
@@ -370,7 +367,6 @@ mod tests {
 
     #[test]
     fn empty_password() {
-        // The value Microsoft documents for an empty password
         assert_eq!(EncodedPassword::from_plain("").0, "UABhAHMAcwB3AG8AcgBkAA==");
     }
 

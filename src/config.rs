@@ -1,5 +1,3 @@
-//! The verified choices.
-
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::catalogue::{self, Position, Row};
@@ -257,7 +255,6 @@ fn accounts(drafts: &[AccountDraft], bypass: Bypass, problems: &mut Vec<Problem>
     for (rank, draft) in drafts.iter().enumerate() {
         match draft.name.parse::<AccountName>() {
             Ok(name) => {
-                // Windows does not distinguish the case of account names
                 if !seen.insert(name.as_str().to_lowercase()) {
                     problems.push(Problem::new(
                         format!("install.accounts[{rank}].name"),
@@ -325,7 +322,6 @@ fn across(
 ) {
     for (rank, account) in draft.install.accounts.iter().enumerate() {
         let name = account.name.trim();
-        // Windows rejects an account named like the computer
         if computer_name.is_some_and(|computer| computer.as_str().eq_ignore_ascii_case(name)) {
             problems.push(Problem::new(
                 format!("install.accounts[{rank}].name"),
@@ -336,7 +332,6 @@ fn across(
                 ),
             ));
         }
-        // FirstLogonCommands does not run for a non-administrator account
         let at_first_logon = !programs.is_empty() || scripts.iter().any(|script| script.moment == Moment::FirstLogon);
         if account.autologon && !account.admin && at_first_logon {
             problems.push(Problem::new(
@@ -396,7 +391,6 @@ fn steps(draft: &Draft, problems: &mut Vec<Problem>) -> Vec<Step> {
         chosen.insert(row.id, Step { row, position });
     }
 
-    // catalogue order, not input order
     let steps: Vec<Step> = catalogue::catalogue()
         .iter()
         .filter_map(|row| chosen.get(row.id).copied())
@@ -632,7 +626,6 @@ mod tests {
     #[test]
     fn noop_origin_skipped() {
         let mut draft = Draft::default();
-        // Default is On, and only the Off position has an effect
         draft.set("task-view-button", ON);
         assert_eq!(Config::try_from(&draft).unwrap().choices().count(), 0);
     }

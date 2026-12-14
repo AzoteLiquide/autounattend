@@ -1,15 +1,11 @@
-//! Helpers to declare a row in a few lines.
-
 use super::position::{ADD, AUTOMATIC, DISABLED, KEEP, MANUAL, OFF, ON, REMOVE, SKIP};
 use super::{Position, Row, RowKind, Tab};
 use crate::effect::{Effect, ServiceStart, Source};
 use crate::text::{Text, t};
 
 pub(super) struct RowBuilder {
-    // positions are set at the end, once all declared
     row: Row,
     positions: Vec<Draft>,
-    // an official policy stored outside the policy keys of the registry
     policy: bool,
 }
 
@@ -189,7 +185,6 @@ impl RowBuilder {
 impl From<RowBuilder> for Row {
     fn from(builder: RowBuilder) -> Row {
         let mut row = builder.row;
-        // source = the least official of its effects
         let derived = builder
             .positions
             .iter()
@@ -202,7 +197,6 @@ impl From<RowBuilder> for Row {
         } else {
             derived
         };
-        // built once for the life of the program, so leaking is fine
         let positions: Vec<Position> = builder
             .positions
             .into_iter()

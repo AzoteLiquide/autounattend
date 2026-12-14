@@ -1,29 +1,3 @@
-//! Generates an `autounattend.xml` answer file for Windows 11.
-//!
-//! ```
-//! use autounattend::{Config, Draft, generate, position};
-//!
-//! let mut draft = Draft::default();
-//! draft.install.language = "fr-FR".into();
-//! draft.install.computer_name = "PC-LIVING".into();
-//! draft.set("file-extensions", position::ON);
-//!
-//! let config = Config::try_from(&draft)?;
-//! let xml = generate(&config);
-//! assert!(xml.contains("<ComputerName>PC-LIVING</ComputerName>"));
-//! # Ok::<(), autounattend::Problems>(())
-//! ```
-//!
-//! [`Draft`] holds the raw choices, and it can also be read from JSON. [`Config::try_from`] checks
-//! them and returns all the problems at once in [`Problems`]; after that, [`generate`] can no
-//! longer fail.
-//!
-//! [`catalogue`] lists the available settings with what is needed to display them, and [`row`]
-//! finds one by its identifier. [`languages`], [`keyboards`], [`time_zones`] and [`editions`] give
-//! the values accepted by the installation.
-//!
-//! Enums marked `#[non_exhaustive]` may gain variants in a minor version.
-
 #![forbid(unsafe_code)]
 
 mod catalogue;

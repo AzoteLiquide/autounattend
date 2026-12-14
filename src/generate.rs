@@ -1,5 +1,3 @@
-//! Checked choices, turned into the answer file.
-
 use crate::config::Config;
 use crate::install;
 use crate::manifest::{Manifest, RUNNER, SCRIPT_DIRECTORY};

@@ -1,5 +1,3 @@
-//! Built-in lists: languages, keyboards, time zones and Windows 11 editions.
-
 use crate::text::{Text, t};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize)]
@@ -13,7 +11,6 @@ const fn entry(id: &'static str, en: &'static str, fr: &'static str) -> Entry {
     Entry { id, label: t(en, fr) }
 }
 
-// a time zone is shown under the same name in every language
 const fn zone(id: &'static str, name: &'static str) -> Entry {
     Entry {
         id,

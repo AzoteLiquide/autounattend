@@ -1,5 +1,3 @@
-//! The raw choices, as a person or an interface gives them.
-
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};

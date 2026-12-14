@@ -1,8 +1,3 @@
-//! The public interface, as a program depending on the library uses it.
-//!
-//! This file only uses what `autounattend` exports: if it no longer compiles, a change
-//! breaks the code of those who use it.
-
 use autounattend::position::{OFF, ON, REMOVE};
 use autounattend::{
     AccountDraft, AccountName, Arch, Config, Disk, Draft, Firmware, ProblemKind, RowKind, Screen, Source, Tab,
@@ -51,7 +46,6 @@ fn counts_match_choices() {
     let mut draft = Draft::default();
     draft.set("paint", REMOVE);
     draft.set("dark-mode", ON);
-    // None of this will be applied: origin without effect, unknown position, unknown row
     let row = autounattend::row("clipchamp-video-editor").unwrap();
     draft.choose(row, row.origin_position());
     assert_eq!(draft.counts().total(), 2);
@@ -90,7 +84,6 @@ fn problem_kinds() {
     pair.sort_unstable();
     assert_eq!(pair, ["XblGameSave", "everything-used-by-xbox"]);
 
-    // A single error, which goes through "?" and crosses threads
     fn portable<T: std::error::Error + Send + Sync + 'static>(_: &T) {}
     portable(&problems);
     portable(&problems.as_slice()[0]);
@@ -153,14 +146,12 @@ fn cross_checks() {
         ..Default::default()
     };
 
-    // A Windows device name: no file is written under this name
     let mut draft = Draft::default();
     draft.scripts.push(script("CON"));
     assert_eq!(kinds(&draft), [ProblemKind::InvalidValue]);
     draft.scripts[0] = script("bienvenue");
     assert!(kinds(&draft).is_empty());
 
-    // The first-logon script would not run in a standard account's session
     draft.install.accounts.push(AccountDraft {
         name: "Camille".into(),
         admin: true,
@@ -178,7 +169,6 @@ fn cross_checks() {
         "with nothing to run, a standard account's session can open on its own"
     );
 
-    // An account cannot carry the name of the PC
     draft.install.computer_name = "CAMILLE".into();
     assert_eq!(kinds(&draft), [ProblemKind::InvalidValue]);
 }
@@ -223,7 +213,6 @@ fn effect_sources() {
             .map(|effect| effect.source())
             .max();
         if let Some(source) = least_official {
-            // A row marked as official policy can hold through a value stored elsewhere
             assert!(
                 row.source == source || (row.source == Source::Policy && source == Source::Preference),
                 "{}",

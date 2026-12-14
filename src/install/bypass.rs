@@ -1,5 +1,3 @@
-//! The Windows 11 requirements that the installation does not check.
-
 use crate::config::Config;
 use crate::unattend::{MAX_RUN_SYNCHRONOUS, Unattend, command_line};
 

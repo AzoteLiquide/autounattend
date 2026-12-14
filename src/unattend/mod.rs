@@ -1,5 +1,3 @@
-//! Microsoft's answer file format, written once as Rust types.
-
 use serde::Serialize;
 
 macro_rules! constant {

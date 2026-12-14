@@ -1,5 +1,3 @@
-//! The `Microsoft-Windows-Deployment` component:
-
 use super::Commands;
 use super::setup::run_synchronous;
 

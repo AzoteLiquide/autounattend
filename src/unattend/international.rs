@@ -1,5 +1,3 @@
-//! The language components:
-
 use serde::Serialize;
 
 use crate::types::{Keyboard, Language};

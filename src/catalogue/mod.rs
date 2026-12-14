@@ -1,5 +1,3 @@
-//! The catalogue: the one list of settings.
-
 use std::fmt;
 use std::str::FromStr;
 use std::sync::LazyLock;
@@ -208,7 +206,6 @@ impl RowKind {
     }
 }
 
-// Screen, Tab and RowKind are written, read and displayed by their id
 macro_rules! identified {
     ($($name:ident : $en:literal, $fr:literal),* $(,)?) => {$(
         impl fmt::Display for $name {
@@ -358,7 +355,6 @@ mod tests {
                     position.id
                 );
                 assert!(!position.label.is_empty(), "{}", row.id);
-                // only the origin may have no effect
                 assert!(
                     position.id == row.origin || !position.effects.is_empty(),
                     "{}: position {} does nothing",
@@ -371,7 +367,6 @@ mod tests {
 
     #[test]
     fn positions_same_targets() {
-        // switching position must undo the previous one (except a no-op origin)
         for row in catalogue() {
             let targets: Vec<BTreeSet<_>> = row
                 .positions
@@ -387,11 +382,9 @@ mod tests {
 
     #[test]
     fn origins_consistent() {
-        // with everything left at origin, no two rows may want different states
         let mut wanted: BTreeMap<_, (&str, &Effect)> = BTreeMap::new();
         for row in catalogue() {
             let origin = row.position(row.origin).unwrap();
-            // a command has no known target
             for effect in origin
                 .effects
                 .iter()

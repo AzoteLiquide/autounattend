@@ -1,5 +1,3 @@
-//! The `Microsoft-Windows-Setup` component:
-
 use serde::{Serialize, Serializer};
 
 use super::{Commands, WcmAdd};
@@ -55,8 +53,6 @@ pub(super) fn run_synchronous<S: Serializer>(commands: &Commands, serializer: S)
 pub(crate) enum WillShowUi {
     OnError,
 }
-
-// Disk
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub(crate) struct DiskConfiguration {
@@ -155,7 +151,6 @@ impl DiskConfiguration {
         let mut modify = Vec::new();
         let mut windows = None;
         for (rank, partition) in partitions.iter().enumerate() {
-            // Windows numbers partitions from 1, in order of creation
             let number = u32::try_from(rank + 1).ok()?;
             let (kind, size, extend, label, letter, format, active) = match *partition {
                 Partition::Efi(size) => (
@@ -225,8 +220,6 @@ impl DiskConfiguration {
     }
 }
 
-// Image
-
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub(crate) struct ImageInstall {
     #[serde(rename = "OSImage")]
@@ -248,8 +241,6 @@ pub(crate) struct InstallTo {
     #[serde(rename = "PartitionID")]
     partition_id: u32,
 }
-
-// License
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub(crate) struct UserData {

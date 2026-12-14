@@ -1,5 +1,3 @@
-//! What is wrong in a choices file.
-
 use std::fmt;
 
 use crate::catalogue::Row;

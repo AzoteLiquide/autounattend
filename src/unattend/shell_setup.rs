@@ -1,5 +1,3 @@
-//! The `Microsoft-Windows-Shell-Setup` component:
-
 use serde::{Serialize, Serializer};
 
 use super::{Commands, WcmAdd};
