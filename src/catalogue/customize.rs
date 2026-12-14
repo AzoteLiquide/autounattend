@@ -1,5 +1,3 @@
-//! "Personalize" screen:
-
 use super::Tab::{self, Desktop, Explorer, FirstRun, LockScreen, Privacy, Start, Taskbar, Windows};
 use super::builder::{RowBuilder, collect, select, toggle};
 use crate::catalogue::Row;
@@ -51,7 +49,6 @@ fn setting(
 }
 
 fn desktop_icon(id: &'static str, label: Text, guid: &'static str) -> RowBuilder {
-    // The value means "hidden": 0 shows the icon
     preference(Desktop, id, label, DESKTOP_ICONS, guid, 0, 1)
 }
 
@@ -124,7 +121,6 @@ fn windows() -> Vec<RowBuilder> {
             0,
         )
         .origin_on(),
-        // 2: the last three tabs (original setting); 3: windows only
         preference(
             Windows,
             "edge-tabs-in-alt-tab",
@@ -135,7 +131,6 @@ fn windows() -> Vec<RowBuilder> {
             3,
         )
         .origin_on(),
-        // The value means "hidden automatically": 0 keeps them visible
         preference(
             Windows,
             "always-show-scroll-bars",
@@ -234,7 +229,6 @@ fn desktop() -> Vec<RowBuilder> {
 fn taskbar() -> Vec<RowBuilder> {
     const SEARCH: &str = r"Software\Microsoft\Windows\CurrentVersion\Search";
     vec![
-        // 0: left; 1: center
         preference(
             Taskbar,
             "left-aligned",
@@ -359,7 +353,6 @@ fn taskbar() -> Vec<RowBuilder> {
             1,
             0,
         ),
-        // The policy means "do not pin": 0 leaves the Store pinned
         preference(
             Taskbar,
             "pinned-microsoft-store",
@@ -396,7 +389,6 @@ fn taskbar() -> Vec<RowBuilder> {
 
 fn explorer() -> Vec<RowBuilder> {
     vec![
-        // The value means "hide extensions": 0 shows them
         preference(
             Explorer,
             "file-extensions",
@@ -406,7 +398,6 @@ fn explorer() -> Vec<RowBuilder> {
             0,
             1,
         ),
-        // 1: show hidden files; 2: do not show them
         preference(
             Explorer,
             "hidden-files-and-folders",
@@ -435,7 +426,6 @@ fn explorer() -> Vec<RowBuilder> {
             0,
         )
         .origin_on(),
-        // 1: This PC; 2: Home
         preference(
             Explorer,
             "open-to-this-pc",
@@ -498,7 +488,6 @@ fn explorer() -> Vec<RowBuilder> {
             user(EXPLORER, "ShowRecent", Dword(0)),
             user(EXPLORER, "ShowFrequent", Dword(0)),
         ]),
-        // The policy means "turn off search box suggestions": 0 keeps the history
         preference(
             Explorer,
             "search-history",
@@ -565,7 +554,6 @@ fn explorer() -> Vec<RowBuilder> {
             1,
             0,
         ),
-        // The value means "turn off autoplay": 0 keeps it
         preference(
             Explorer,
             "autoplay-for-drives",
@@ -580,7 +568,6 @@ fn explorer() -> Vec<RowBuilder> {
 }
 
 fn lock_screen() -> Vec<RowBuilder> {
-    // The delay before asking for the password again on wake, plugged in and on battery
     const WAKE_PASSWORD: &str = r"SOFTWARE\Policies\Microsoft\Power\PowerSettings\0e796bdb-100d-47d6-a2d5-f7d2daa51f51";
     vec![
         toggle(
@@ -628,7 +615,6 @@ fn start() -> Vec<RowBuilder> {
         toggle(Start, "recently-added-list", t("Recently added list", "Liste \"Récemment ajoutées\""))
             .origin_on()
             .off([machine(EXPLORER_POLICY, "HideRecentlyAddedApps", Dword(1))]),
-        // 1: no more pins; 0: the original layout
         preference(
             Start,
             "more-space-for-pinned-apps",
@@ -668,11 +654,9 @@ fn start() -> Vec<RowBuilder> {
         )
         .note(t("Depending on the hardware, sleep may not be offered.", "Selon le matériel, la veille peut ne pas être proposée."))
         .origin_on(),
-        // 2: the list is hidden and the setting grayed out
         toggle(Start, "most-used-list", t("Most used list", "Liste \"Les plus utilisées\""))
             .origin_on()
             .off([machine(EXPLORER_POLICY, "ShowOrHideMostUsedApps", Dword(2))]),
-        // Windows cannot remove a single pin: the whole list is replaced by an empty one
         toggle(Start, "default-pins", t("Default pins", "Épingles d'origine"))
             .note(t("Off: the Start menu opens with no pinned apps at all, not even those that were removed.", "Non : le menu Démarrer s'ouvre sans aucune application épinglée, pas même celles qui ont été retirées."))
             .origin_on()
@@ -719,7 +703,6 @@ fn first_run() -> Vec<RowBuilder> {
             0,
         )
         .origin_on(),
-        // The policy means "hide first-run screens": 0 shows them
         setting(
             FirstRun,
             "edge-welcome-screens",
@@ -796,7 +779,6 @@ fn privacy() -> Vec<RowBuilder> {
                 machine(CLOUD_CONTENT, "DisableSoftLanding", Dword(1)),
                 user(CONTENT_DELIVERY, "SubscribedContent-338389Enabled", Dword(0)),
             ]),
-        // The policy means "turn off Windows spotlight": 0 keeps it
         preference(
             Privacy,
             "windows-spotlight",
@@ -871,7 +853,6 @@ fn privacy() -> Vec<RowBuilder> {
             0,
         )
         .origin_on(),
-        // 2: sync is turned off and the person cannot turn it back on
         toggle(
             Privacy,
             "sync-settings",

@@ -1,5 +1,3 @@
-//! The state list embedded in the XML.
-
 use serde::Serialize;
 
 use crate::config::{Accounts, Config, Script};
@@ -14,13 +12,9 @@ pub(crate) const SCRIPT_DIRECTORY: &str = r"C:\Windows\Setup\Scripts";
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct Manifest {
-    /// The rows to apply as the system account.
     rows: Vec<ManifestRow>,
-    /// The scripts to run as the system account.
     system_scripts: Vec<ManifestScript>,
-    /// The programs to install with winget at first logon.
     programs: Vec<String>,
-    /// The scripts to run at first logon.
     first_logon_scripts: Vec<ManifestScript>,
 }
 
@@ -52,7 +46,6 @@ impl Manifest {
     pub(crate) fn new(config: &Config) -> Self {
         let mut rows = Vec::new();
         if config.accounts != Accounts::Microsoft {
-            // BypassNRO: ignored by recent Windows 11 builds, still read by older ones
             rows.push(ManifestRow {
                 id: "install.local-account",
                 label: "Microsoft account not required",
@@ -142,14 +135,12 @@ mod tests {
 
     #[test]
     fn runner_is_ascii() {
-        // Windows PowerShell 5.1 reads a script without an encoding mark as ANSI
         assert!(RUNNER.is_ascii());
         assert!(!RUNNER.contains('\r'), "the script must keep LF line endings");
     }
 
     #[test]
     fn runner_no_psscriptroot() {
-        // empty in the default values of param() under PS 5.1
         assert!(!RUNNER.contains("$PSScriptRoot"));
         assert!(RUNNER.contains("$MyInvocation.MyCommand.Path"));
     }

@@ -1,5 +1,3 @@
-//! "Tune" screen:
-
 use super::Tab::{self, Gaming, Hardware, Security, Updates};
 use super::builder::{RowBuilder, collect, select, toggle};
 use crate::catalogue::Row;
@@ -79,10 +77,8 @@ pub(super) fn rows() -> Vec<Row> {
 }
 
 fn hardware() -> Vec<RowBuilder> {
-    // Microsoft power policies: button action, sleep delay
     const POWER_BUTTON: &str = r"SOFTWARE\Policies\Microsoft\Power\PowerSettings\7648EFA3-DD9C-4E3E-B566-50F929386280";
     const SLEEP_TIMEOUT: &str = r"SOFTWARE\Policies\Microsoft\Power\PowerSettings\29F6C1DB-86DA-48C5-9FDB-F2B67B1F44DA";
-    // Power settings without a policy: subgroup then setting, for powercfg
     const WIFI: [&str; 2] = [
         "19cbb8fa-5279-450e-9fac-8a3d5fedd0c1",
         "12bbebe6-58d6-4636-95bb-3217ef867c1a",
@@ -92,7 +88,6 @@ fn hardware() -> Vec<RowBuilder> {
         "48e6b7a6-50f5-4782-a5d4-53bb8f07e226",
     ];
     vec![
-        // Power
         setting(
             Hardware,
             "fast-startup",
@@ -115,7 +110,6 @@ fn hardware() -> Vec<RowBuilder> {
                 machine(r"SYSTEM\CurrentControlSet\Control\Power", "HibernateEnabled", Dword(0)),
                 machine(SESSION_POWER, "HiberbootEnabled", Dword(0)),
             ]),
-        // 3: shut down, plugged in or on battery
         toggle(
             Hardware,
             "power-button-shuts-down",
@@ -129,7 +123,6 @@ fn hardware() -> Vec<RowBuilder> {
             machine(POWER_BUTTON, "ACSettingIndex", Dword(3)),
             machine(POWER_BUTTON, "DCSettingIndex", Dword(3)),
         ]),
-        // 0: never
         toggle(
             Hardware,
             "sleep-when-plugged-in",
@@ -186,8 +179,6 @@ fn hardware() -> Vec<RowBuilder> {
             "WakeUp",
             Dword(0),
         )]),
-        // Network and devices
-        // On battery: 2 saves power, 0 gives maximum performance
         toggle(
             Hardware,
             "wifi-adapter-power-saving",
@@ -242,7 +233,6 @@ fn hardware() -> Vec<RowBuilder> {
             "powercfg.exe",
             &["/setacvalueindex", "SCHEME_CURRENT", USB[0], USB[1], "0"],
         )]),
-        // The value means "keep my choice": 0 lets Windows choose
         preference(
             Hardware,
             "windows-manages-default-printer",
@@ -258,7 +248,6 @@ fn hardware() -> Vec<RowBuilder> {
         .card(NETWORK)
         .note(t("Off: your choice stays in place.", "Non : ton choix reste en place."))
         .origin_on(),
-        // Storage and failures
         toggle(
             Hardware,
             "storage-sense-cleanup",
@@ -307,7 +296,6 @@ fn hardware() -> Vec<RowBuilder> {
             "AllowAutomaticAppArchiving",
             Dword(0),
         )]),
-        // 3: the small file (256 KB)
         toggle(
             Hardware,
             "small-memory-dump",
@@ -429,7 +417,6 @@ fn gaming() -> Vec<RowBuilder> {
     const MOUSE: &str = r"Control Panel\Mouse";
     const GPU: &str = r"Software\Microsoft\DirectX\UserGpuPreferences";
     vec![
-        // Gaming
         preference(
             Gaming,
             "game-mode",
@@ -470,7 +457,6 @@ fn gaming() -> Vec<RowBuilder> {
         )
         .card(GAME)
         .origin_on(),
-        // 2: forbidden for all apps, without the person being able to change it
         toggle(
             Gaming,
             "background-apps",
@@ -510,7 +496,6 @@ fn gaming() -> Vec<RowBuilder> {
             Dword(1),
         )])
         .policy(),
-        // Comfort
         toggle(
             Gaming,
             "mouse-acceleration-pointer-precision",
@@ -531,7 +516,6 @@ fn gaming() -> Vec<RowBuilder> {
             user(MOUSE, "MouseThreshold1", Sz("0")),
             user(MOUSE, "MouseThreshold2", Sz("0")),
         ]),
-        // 510: the shortcut is active; 506: it no longer is
         text_preference(
             Gaming,
             "sticky-keys-shift-x5",
@@ -543,7 +527,6 @@ fn gaming() -> Vec<RowBuilder> {
         )
         .card(COMFORT)
         .origin_on(),
-        // 126: the shortcut is active; 122: it no longer is
         text_preference(
             Gaming,
             "filter-keys-right-shift-8-seconds",
@@ -612,7 +595,6 @@ fn gaming() -> Vec<RowBuilder> {
 
 fn updates() -> Vec<RowBuilder> {
     vec![
-        // 2: notify before downloading
         toggle(
             Updates,
             "automatic-update-downloads",
@@ -675,7 +657,6 @@ fn updates() -> Vec<RowBuilder> {
             0,
         )
         .card(UPDATES),
-        // 4: always update; 2: never
         setting(
             Updates,
             "store-app-updates",
@@ -707,7 +688,6 @@ fn updates() -> Vec<RowBuilder> {
             "Like a phone's mobile hotspot.",
             "Comme le partage de connexion d'un téléphone.",
         )),
-        // 0: to Microsoft only
         toggle(
             Updates,
             "share-updates-with-other-pcs",
@@ -727,7 +707,6 @@ fn updates() -> Vec<RowBuilder> {
             "DODownloadMode",
             Dword(0),
         )]),
-        // The policy means "exclude drivers": 0 keeps them
         setting(
             Updates,
             "drivers-through-windows-update",
@@ -824,7 +803,6 @@ fn updates() -> Vec<RowBuilder> {
 
 fn security() -> Vec<RowBuilder> {
     const TERMINAL_SERVER: &str = r"SYSTEM\CurrentControlSet\Control\Terminal Server";
-    // The firewall rule group "Remote Desktop", by its name, which does not depend on the language
     const REMOTE_DESKTOP_RULES: &str = "group=@FirewallAPI.dll,-28752";
     vec![
         setting(
@@ -844,8 +822,6 @@ fn security() -> Vec<RowBuilder> {
             "On: Windows says what it is doing while it starts, shuts down or signs in.",
             "Oui : Windows dit ce qu'il fait pendant qu'il démarre, s'arrête ou ouvre la session.",
         )),
-        // Microsoft Defender
-        // 2: never send
         toggle(
             Security,
             "automatic-sample-submission",
@@ -892,8 +868,6 @@ fn security() -> Vec<RowBuilder> {
             "Enabled",
             Dword(0),
         )]),
-        // Accounts and remote access
-        // The value means "refuse connections": 0 accepts them. The firewall follows
         toggle(Security, "remote-desktop", t("Remote Desktop", "Bureau à distance"))
             .card(ACCESS)
             .note(t(
@@ -958,7 +932,6 @@ fn security() -> Vec<RowBuilder> {
             "ExecutionPolicy",
             Sz("RemoteSigned"),
         )]),
-        // 3: sudo runs in the current window
         toggle(Security, "sudo-command", t("Sudo command", "Commande sudo"))
             .card(ACCESS)
             .on([machine(
@@ -1004,7 +977,6 @@ fn security() -> Vec<RowBuilder> {
             "DisablePushToInstall",
             Dword(1),
         )]),
-        // 81 920 KB: 80 MB per log
         toggle(
             Security,
             "longer-event-logs",
@@ -1028,7 +1000,6 @@ fn security() -> Vec<RowBuilder> {
                 Dword(81920),
             ),
         ]),
-        // 1: ask for the password, on the dimmed screen
         toggle(
             Security,
             "password-each-uac-prompt",

@@ -1,12 +1,9 @@
-//! Disk: wiping, partitions and installation target.
-
 use crate::config::Config;
 use crate::draft::{Disk, Firmware};
 use crate::unattend::{DiskConfiguration, ImageInstall, OsImage, Partition, Unattend};
 
 fn layout(firmware: Firmware) -> &'static [Partition] {
     match firmware {
-        // Boot, Microsoft reserved, then Windows on all the rest
         Firmware::Uefi => &[Partition::Efi(300), Partition::Msr(16), Partition::Windows],
         Firmware::Bios => &[Partition::BiosSystem(300), Partition::Windows],
     }

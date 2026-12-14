@@ -1,13 +1,9 @@
-//! The first boot screens.
-
 use crate::catalogue::privacy_questions_off;
 use crate::config::{Accounts, Config};
 use crate::unattend::{ExpressSettingsOff, Oobe, Unattend};
 
 pub(super) fn apply(config: &Config, file: &mut Unattend) {
-    // local account: no network screen, no online account prompt
     let local = config.accounts != Accounts::Microsoft;
-    // the policy does not cover the first account, it needs ProtectYourPC
     let no_privacy_questions = config
         .choices()
         .any(|(_, position)| position.effects.contains(&privacy_questions_off()));

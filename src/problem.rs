@@ -1,53 +1,24 @@
-//! What is wrong in a choices file.
-
 use std::fmt;
 
 use crate::catalogue::Row;
 use crate::text::{Lang, Message};
 
-/// The kind of a problem: what to react to in a program without reading the message.
-///
-/// ```
-/// use autounattend::{Config, Draft, ProblemKind, position};
-///
-/// let mut draft = Draft::default();
-/// draft.set("no-such-row", position::ON);
-/// let problems = Config::try_from(&draft).unwrap_err();
-/// assert_eq!(problems.as_slice()[0].kind(), ProblemKind::UnknownRow);
-/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum ProblemKind {
-    /// A value does not have the expected shape: language, keyboard, time zone, PC name, product key,
-    /// account name, program or script name.
     InvalidValue,
-    /// The id designates no catalogue row.
     UnknownRow,
-    /// The row exists, but does not have this position.
     UnknownPosition,
-    /// The id designates no Windows edition.
     UnknownEdition,
-    /// Two chosen rows want two different states for the same thing.
-    Conflict {
-        /// The other row, which this one contradicts.
-        with: &'static Row,
-    },
-    /// Local accounts are declared, but none is an administrator.
+    Conflict { with: &'static Row },
     NoAdministrator,
-    /// Two accounts have the same name.
     DuplicateAccount,
-    /// Several accounts ask for automatic logon.
     SeveralAutologons,
-    /// The account logged on automatically has no administrator rights, while programs or scripts
-    /// must run in its session.
     AutologonNotAdministrator,
-    /// Two scripts have the same name and the same language.
     DuplicateScript,
-    /// A script has no content.
     EmptyScript,
 }
 
-/// A problem: where it is in the choices, its kind, and what is wrong.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Problem {
     field: String,
@@ -71,34 +42,21 @@ impl Problem {
         self
     }
 
-    /// The place in the choices concerned, such as `install.accounts[0].name` or `choices.paint`.
     #[must_use]
     pub fn field(&self) -> &str {
         &self.field
     }
 
-    /// The kind of the problem.
     #[must_use]
     pub fn kind(&self) -> ProblemKind {
         self.kind
     }
 
-    /// The catalogue row the problem concerns, if it concerns one.
-    ///
-    /// ```
-    /// use autounattend::{Config, Draft};
-    ///
-    /// let mut draft = Draft::default();
-    /// draft.set("paint", "no-such-position");
-    /// let problems = Config::try_from(&draft).unwrap_err();
-    /// assert_eq!(problems.as_slice()[0].row().unwrap().id, "paint");
-    /// ```
     #[must_use]
     pub fn row(&self) -> Option<&'static Row> {
         self.row
     }
 
-    /// What is wrong, in plain words.
     #[must_use]
     pub fn message(&self, lang: Lang) -> &str {
         self.message.get(lang)
@@ -111,21 +69,6 @@ impl fmt::Display for Problem {
     }
 }
 
-/// All the problems of a choices file, returned at once.
-///
-/// This is the only error of the step from [`Draft`](crate::Draft) to [`Config`](crate::Config): once
-/// the choices are accepted, nothing can fail anymore.
-///
-/// ```
-/// use autounattend::{Config, Draft};
-///
-/// let mut draft = Draft::default();
-/// draft.install.computer_name = "name too long for a PC".into();
-/// draft.choices.insert("no-such-row".into(), "on".into());
-///
-/// let problems = Config::try_from(&draft).unwrap_err();
-/// assert_eq!(problems.len(), 2);
-/// ```
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Problems(Vec<Problem>);
 
@@ -134,20 +77,17 @@ impl Problems {
         Self(problems)
     }
 
-    /// The number of problems; never zero.
     #[allow(clippy::len_without_is_empty)]
     #[must_use]
     pub fn len(&self) -> usize {
         self.0.len()
     }
 
-    /// The problems, in the order of the choices.
     #[must_use]
     pub fn as_slice(&self) -> &[Problem] {
         &self.0
     }
 
-    /// The problems, in the order of the choices.
     pub fn iter(&self) -> std::slice::Iter<'_, Problem> {
         self.0.iter()
     }

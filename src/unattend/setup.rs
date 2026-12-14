@@ -1,5 +1,3 @@
-//! The `Microsoft-Windows-Setup` component:
-
 use serde::{Serialize, Serializer};
 
 use super::{Commands, WcmAdd};
@@ -56,8 +54,6 @@ pub(crate) enum WillShowUi {
     OnError,
 }
 
-// Disk
-
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub(crate) struct DiskConfiguration {
     #[serde(rename = "Disk")]
@@ -100,10 +96,8 @@ pub(crate) struct CreatePartition {
     order: u32,
     #[serde(rename = "Type")]
     kind: PartitionType,
-    /// In megabytes.
     #[serde(rename = "Size", skip_serializing_if = "Option::is_none")]
     size: Option<u32>,
-    /// The partition takes all the remaining space.
     #[serde(rename = "Extend", skip_serializing_if = "Option::is_none")]
     extend: Option<bool>,
 }
@@ -145,13 +139,9 @@ pub(crate) enum FileSystem {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Partition {
-    /// The boot partition of a UEFI PC, in megabytes.
     Efi(u32),
-    /// The Microsoft reserved partition on a GPT disk, in megabytes.
     Msr(u32),
-    /// The boot partition of a BIOS PC, in megabytes.
     BiosSystem(u32),
-    /// The Windows partition: it takes all the remaining space.
     Windows,
 }
 
@@ -161,7 +151,6 @@ impl DiskConfiguration {
         let mut modify = Vec::new();
         let mut windows = None;
         for (rank, partition) in partitions.iter().enumerate() {
-            // Windows numbers partitions from 1, in order of creation
             let number = u32::try_from(rank + 1).ok()?;
             let (kind, size, extend, label, letter, format, active) = match *partition {
                 Partition::Efi(size) => (
@@ -231,8 +220,6 @@ impl DiskConfiguration {
     }
 }
 
-// Image
-
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub(crate) struct ImageInstall {
     #[serde(rename = "OSImage")]
@@ -254,8 +241,6 @@ pub(crate) struct InstallTo {
     #[serde(rename = "PartitionID")]
     partition_id: u32,
 }
-
-// License
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub(crate) struct UserData {

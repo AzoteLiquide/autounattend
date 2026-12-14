@@ -1,5 +1,3 @@
-//! Language, keyboard and time zone.
-
 use crate::config::Config;
 use crate::unattend::{InputLocale, SetupUiLanguage, Unattend};
 

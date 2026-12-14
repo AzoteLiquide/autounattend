@@ -1,5 +1,3 @@
-//! The installation part:
-
 use crate::config::Config;
 use crate::unattend::Unattend;
 

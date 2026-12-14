@@ -1,5 +1,3 @@
-//! The `Microsoft-Windows-Shell-Setup` component:
-
 use serde::{Serialize, Serializer};
 
 use super::{Commands, WcmAdd};
@@ -31,11 +29,7 @@ component! {
     }
 }
 
-constant!(
-    /// The "quick settings" turned off: Windows does not show its privacy pages, and
-    /// leaves off what they offered.
-    ExpressSettingsOff = "3"
-);
+constant!(ExpressSettingsOff = "3");
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 pub(crate) struct Oobe {
@@ -101,7 +95,6 @@ pub(crate) enum Group {
 pub(crate) struct Password {
     #[serde(rename = "Value")]
     value: EncodedPassword,
-    /// Always `false`: the value is encoded, never stored in clear.
     #[serde(rename = "PlainText")]
     plain_text: bool,
 }

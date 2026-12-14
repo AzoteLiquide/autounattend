@@ -1,5 +1,3 @@
-//! "Add" screen: the Windows features that can be turned on.
-
 use super::Tab::Features;
 use super::builder::{add, collect};
 use crate::catalogue::Row;

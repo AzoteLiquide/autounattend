@@ -1,5 +1,3 @@
-//! Local accounts, automatic sign-in and PC name.
-
 use crate::config::{Accounts, Config};
 use crate::unattend::{AutoLogon, Group, LocalAccount, LocalAccounts, Unattend, UserAccounts};
 

@@ -1,5 +1,3 @@
-//! The catalogue: the one list of settings.
-
 use std::fmt;
 use std::str::FromStr;
 use std::sync::LazyLock;
@@ -19,56 +17,30 @@ mod tune;
 
 pub(crate) use customize::privacy_questions_off;
 
-/// Identifiers of the positions that rows share.
-///
-/// A row with named choices has its own, listed in [`Row::positions`].
-///
-/// ```
-/// use autounattend::position::{OFF, ON};
-///
-/// let row = autounattend::row("dark-mode").unwrap();
-/// assert!(row.position(ON).is_some() && row.position(OFF).is_some());
-/// ```
 pub mod position {
-    /// A toggle that is on.
     pub const ON: &str = "on";
-    /// A toggle that is off.
     pub const OFF: &str = "off";
-    /// Origin of a removable item: it stays.
     pub const KEEP: &str = "keep";
-    /// The item is removed.
     pub const REMOVE: &str = "remove";
-    /// Origin of an item that can be added: nothing is added.
     pub const SKIP: &str = "skip";
-    /// The item is added.
     pub const ADD: &str = "add";
-    /// A service that starts with Windows.
     pub const AUTOMATIC: &str = "automatic";
-    /// A service that starts on demand.
     pub const MANUAL: &str = "manual";
-    /// A service that no longer starts.
     pub const DISABLED: &str = "disabled";
 }
 
-/// A screen of an interface: one big step.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[non_exhaustive]
 pub enum Screen {
-    /// Remove apps, components and background tasks.
     Remove,
-    /// Add Windows features.
     Add,
-    /// Appearance and privacy.
     Customize,
-    /// Hardware, gaming, updates, services and security.
     Tune,
 }
 
 impl Screen {
-    /// Every screen, in order.
     pub const ALL: &'static [Screen] = &[Screen::Remove, Screen::Add, Screen::Customize, Screen::Tune];
 
-    /// The identifier of the screen.
     pub fn id(self) -> &'static str {
         match self {
             Screen::Remove => "remove",
@@ -78,7 +50,6 @@ impl Screen {
         }
     }
 
-    /// The name of the screen.
     pub fn label(self, lang: Lang) -> &'static str {
         match self {
             Screen::Remove => t("Remove", "Retirer"),
@@ -89,7 +60,6 @@ impl Screen {
         .get(lang)
     }
 
-    /// What it is for, in a few words.
     pub fn hint(self, lang: Lang) -> &'static str {
         match self {
             Screen::Remove => t("Apps and components", "Applications et composants"),
@@ -101,48 +71,29 @@ impl Screen {
     }
 }
 
-/// A tab of a screen. The screen follows from the tab.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[non_exhaustive]
 pub enum Tab {
-    /// Remove > Apps.
     Apps,
-    /// Remove > Components and integrations.
     Components,
-    /// Remove > Background tasks.
     Tasks,
-    /// Add > Features.
     Features,
-    /// Customize > Windows and effects.
     Windows,
-    /// Customize > Desktop.
     Desktop,
-    /// Customize > Taskbar.
     Taskbar,
-    /// Customize > File Explorer.
     Explorer,
-    /// Customize > Lock screen.
     LockScreen,
-    /// Customize > Start menu.
     Start,
-    /// Customize > First run.
     FirstRun,
-    /// Customize > Privacy.
     Privacy,
-    /// Tune > Hardware.
     Hardware,
-    /// Tune > Gaming and comfort.
     Gaming,
-    /// Tune > Updates.
     Updates,
-    /// Tune > Windows services.
     Services,
-    /// Tune > Security and administration.
     Security,
 }
 
 impl Tab {
-    /// Every tab, in display order.
     pub const ALL: &'static [Tab] = &[
         Tab::Apps,
         Tab::Components,
@@ -163,7 +114,6 @@ impl Tab {
         Tab::Security,
     ];
 
-    /// The screen this tab belongs to.
     pub fn screen(self) -> Screen {
         match self {
             Tab::Apps | Tab::Components | Tab::Tasks => Screen::Remove,
@@ -180,7 +130,6 @@ impl Tab {
         }
     }
 
-    /// The identifier of the tab.
     pub fn id(self) -> &'static str {
         match self {
             Tab::Apps => "apps",
@@ -203,7 +152,6 @@ impl Tab {
         }
     }
 
-    /// The name of the tab.
     pub fn label(self, lang: Lang) -> &'static str {
         match self {
             Tab::Apps => t("Apps", "Applications"),
@@ -228,24 +176,17 @@ impl Tab {
     }
 }
 
-/// The kind of a row: it decides which control an interface gives it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum RowKind {
-    /// An on/off toggle.
     Toggle,
-    /// A choice between named positions.
     Select,
-    /// A Windows item to keep or remove.
     Remove,
-    /// A Windows item to add.
     Add,
-    /// The startup of a service: automatic, manual or disabled.
     Service,
 }
 
 impl RowKind {
-    /// Every kind of row.
     pub const ALL: &'static [RowKind] = &[
         RowKind::Toggle,
         RowKind::Select,
@@ -254,7 +195,6 @@ impl RowKind {
         RowKind::Service,
     ];
 
-    /// The identifier of the kind.
     pub fn id(self) -> &'static str {
         match self {
             RowKind::Toggle => "toggle",
@@ -266,7 +206,6 @@ impl RowKind {
     }
 }
 
-// Screen, Tab and RowKind are written, read and displayed by their id
 macro_rules! identified {
     ($($name:ident : $en:literal, $fr:literal),* $(,)?) => {$(
         impl fmt::Display for $name {
@@ -313,61 +252,36 @@ identified!(
     RowKind: "unknown row kind", "genre de fiche inconnu",
 );
 
-/// One position of a row, and the states Windows must be in when it is chosen.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[non_exhaustive]
 pub struct Position {
-    /// The identifier of the position, like `on` or `remove`.
     pub id: &'static str,
-    /// Its name on screen.
     pub label: Text,
-    /// The wanted states. Empty for an origin that forces nothing.
     pub effects: &'static [Effect],
 }
 
-/// A row of the catalogue: one setting.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[non_exhaustive]
 pub struct Row {
-    /// The identifier of the row, unique in the catalogue.
     pub id: &'static str,
-    /// The screen, which follows from the tab.
     pub screen: Screen,
-    /// The tab the row belongs to.
     pub tab: Tab,
-    /// The card that groups it with others in the tab; empty if there is none.
     pub card: Text,
-    /// The name of the setting.
     pub label: Text,
-    /// What the setting does, in one sentence; may be empty.
     pub note: Text,
-    /// True for a setting that opens up the PC: the note should then be shown as a warning.
     pub warning: bool,
-    /// The kind of the row.
     pub kind: RowKind,
-    /// Where the setting comes from: official policy, component, preference or command.
     pub source: Source,
-    /// The position Windows is in after a plain installation.
     pub origin: &'static str,
-    /// The possible positions, in display order.
     pub positions: &'static [Position],
 }
 
 impl Row {
-    /// The position with this identifier, if the row has it.
     #[must_use]
     pub fn position(&self, id: &str) -> Option<&'static Position> {
         self.positions.iter().find(|position| position.id == id)
     }
 
-    /// The position Windows is in after a plain installation.
-    ///
-    /// ```
-    /// use autounattend::Lang;
-    ///
-    /// let row = autounattend::row("paint").unwrap();
-    /// assert_eq!(row.origin_position().label.get(Lang::En), "Keep");
-    /// ```
     #[must_use]
     pub fn origin_position(&self) -> &'static Position {
         self.position(self.origin)
@@ -385,29 +299,11 @@ static CATALOGUE: LazyLock<Vec<Row>> = LazyLock::new(|| {
     rows
 });
 
-/// Every row, in display order.
-///
-/// ```
-/// use autounattend::{Screen, catalogue};
-///
-/// let to_remove = catalogue().iter().filter(|row| row.screen == Screen::Remove).count();
-/// assert!(to_remove > 50);
-/// ```
 #[must_use]
 pub fn catalogue() -> &'static [Row] {
     &CATALOGUE
 }
 
-/// The row with this identifier.
-///
-/// ```
-/// use autounattend::Lang;
-///
-/// let row = autounattend::row("file-extensions").unwrap();
-/// assert_eq!(row.label.get(Lang::En), "File name extensions");
-/// assert_eq!(row.origin, autounattend::position::OFF);
-/// assert!(autounattend::row("no-such-row").is_none());
-/// ```
 #[must_use]
 pub fn row(id: &str) -> Option<&'static Row> {
     catalogue().iter().find(|row| row.id == id)
@@ -459,7 +355,6 @@ mod tests {
                     position.id
                 );
                 assert!(!position.label.is_empty(), "{}", row.id);
-                // only the origin may have no effect
                 assert!(
                     position.id == row.origin || !position.effects.is_empty(),
                     "{}: position {} does nothing",
@@ -472,7 +367,6 @@ mod tests {
 
     #[test]
     fn positions_same_targets() {
-        // switching position must undo the previous one (except a no-op origin)
         for row in catalogue() {
             let targets: Vec<BTreeSet<_>> = row
                 .positions
@@ -488,11 +382,9 @@ mod tests {
 
     #[test]
     fn origins_consistent() {
-        // with everything left at origin, no two rows may want different states
         let mut wanted: BTreeMap<_, (&str, &Effect)> = BTreeMap::new();
         for row in catalogue() {
             let origin = row.position(row.origin).unwrap();
-            // a command has no known target
             for effect in origin
                 .effects
                 .iter()

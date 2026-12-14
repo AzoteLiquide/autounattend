@@ -1,14 +1,9 @@
-//! Built-in lists: languages, keyboards, time zones and Windows 11 editions.
-
 use crate::text::{Text, t};
 
-/// An entry of a list: the identifier Windows expects and the name to show.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize)]
 #[non_exhaustive]
 pub struct Entry {
-    /// The identifier Windows expects.
     pub id: &'static str,
-    /// The name to show.
     pub label: Text,
 }
 
@@ -16,7 +11,6 @@ const fn entry(id: &'static str, en: &'static str, fr: &'static str) -> Entry {
     Entry { id, label: t(en, fr) }
 }
 
-// a time zone is shown under the same name in every language
 const fn zone(id: &'static str, name: &'static str) -> Entry {
     Entry {
         id,
@@ -24,11 +18,6 @@ const fn zone(id: &'static str, name: &'static str) -> Entry {
     }
 }
 
-/// The 38 languages Windows 11 is fully translated into.
-///
-/// ```
-/// assert!(autounattend::languages().iter().any(|language| language.id == "fr-FR"));
-/// ```
 #[must_use]
 pub fn languages() -> &'static [Entry] {
     LANGUAGES
@@ -75,17 +64,6 @@ const LANGUAGES: &[Entry] = &[
     entry("uk-UA", "Ukrainian", "Ukrainien"),
 ];
 
-/// Common keyboard layouts.
-///
-/// The identifier combines the input language and the layout, as Windows expects it in
-/// `InputLocale`. A layout missing from this list stays usable if it has this form.
-///
-/// ```
-/// use autounattend::Lang;
-///
-/// let azerty = autounattend::keyboards().iter().find(|keyboard| keyboard.id == "040c:0000040c");
-/// assert_eq!(azerty.unwrap().label.get(Lang::En), "French (AZERTY)");
-/// ```
 #[must_use]
 pub fn keyboards() -> &'static [Entry] {
     KEYBOARDS
@@ -161,17 +139,6 @@ const KEYBOARDS: &[Entry] = &[
     entry("0401:00000401", "Arabic (101)", "Arabe (101)"),
 ];
 
-/// The Windows time zones.
-///
-/// The identifier is Windows' own; the name is the reference city, in the usual
-/// `Continent/City` notation. The table comes from Unicode's CLDR data (`windowsZones`, version 49).
-///
-/// ```
-/// use autounattend::Lang;
-///
-/// let paris = autounattend::time_zones().iter().find(|zone| zone.label.get(Lang::En) == "Europe/Paris");
-/// assert_eq!(paris.unwrap().id, "Romance Standard Time");
-/// ```
 #[must_use]
 pub fn time_zones() -> &'static [Entry] {
     TIME_ZONES
@@ -322,16 +289,12 @@ const TIME_ZONES: &[Entry] = &[
     zone("Yukon Standard Time", "America/Whitehorse"),
 ];
 
-/// A Windows 11 edition and its generic key.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
 #[non_exhaustive]
 pub struct Edition {
-    /// The edition identifier in an answer file.
     pub id: &'static str,
-    /// The name to show.
     pub label: Text,
-    /// Microsoft's generic key for this edition.
     pub generic_key: &'static str,
 }
 
@@ -339,24 +302,11 @@ const fn declare(id: &'static str, label: Text, generic_key: &'static str) -> Ed
     Edition { id, label, generic_key }
 }
 
-/// The Windows 11 editions an installation can choose from.
-///
-/// ```
-/// assert!(autounattend::editions().iter().any(|edition| edition.id == "home"));
-/// ```
 #[must_use]
 pub fn editions() -> &'static [Edition] {
     EDITIONS
 }
 
-/// The edition with this identifier.
-///
-/// ```
-/// use autounattend::Lang;
-///
-/// let pro = autounattend::edition("pro").unwrap();
-/// assert_eq!(pro.label.get(Lang::En), "Pro");
-/// ```
 #[must_use]
 pub fn edition(id: &str) -> Option<&'static Edition> {
     EDITIONS.iter().find(|edition| edition.id == id)

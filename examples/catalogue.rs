@@ -1,8 +1,3 @@
-//! Everything an interface needs to know, as JSON: the rows with their positions and effects,
-//! and the lists for drop-downs.
-//!
-//! `cargo run --example catalogue > catalogue.json`
-
 fn main() {
     let everything = serde_json::json!({
         "rows": autounattend::catalogue(),

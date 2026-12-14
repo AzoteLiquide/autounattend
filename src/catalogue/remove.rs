@@ -1,5 +1,3 @@
-//! "Remove" screen:
-
 use super::Tab::{Apps, Components, Tasks};
 use super::builder::{RowBuilder, collect, remove};
 use crate::catalogue::Row;
@@ -43,7 +41,6 @@ fn tasks(
 
 pub(super) fn rows() -> Vec<Row> {
     collect([
-        // Bundled apps
         app(
             "clipchamp-video-editor",
             t("Clipchamp (video editor)", "Clipchamp (montage vidéo)"),
@@ -251,7 +248,6 @@ pub(super) fn rows() -> Vec<Row> {
             ),
             "MicrosoftCorporationII.MicrosoftFamily",
         ),
-        // Windows components
         component(
             "windows-media-player-legacy",
             t("Windows Media Player Legacy", "Ancien Lecteur Windows Media"),
@@ -296,7 +292,6 @@ pub(super) fn rows() -> Vec<Row> {
             "L'imprimante qui enregistre un PDF au lieu d'imprimer.",
         ))
         .removes([feature("Printing-PrintToPDFServices-Features", false)]),
-        // Windows integrations
         remove(Components, "copilot", t("Copilot", "Copilot"))
             .card(t("Windows integrations", "Intégrations de Windows"))
             .note(t(
@@ -331,7 +326,6 @@ pub(super) fn rows() -> Vec<Row> {
             .card(t("Windows integrations", "Intégrations de Windows"))
             .note(t("Copies files to the Internet.", "Copie des fichiers sur Internet."))
             .removes([
-                // Windows installs OneDrive at the first sign-in of each account through this entry
                 user(
                     r"Software\Microsoft\Windows\CurrentVersion\Run",
                     "OneDriveSetup",
@@ -363,7 +357,6 @@ pub(super) fn rows() -> Vec<Row> {
             service("XblGameSave", ServiceStart::Disabled),
             service("XboxNetApiSvc", ServiceStart::Disabled),
         ]),
-        // Background tasks
         tasks(
             "program-and-hardware-inventory",
             t(
@@ -376,7 +369,6 @@ pub(super) fn rows() -> Vec<Row> {
                 "Pour Microsoft. Sans elle, une nouvelle version de Windows peut tarder à t'être proposée.",
             ),
             r"\Microsoft\Windows\Application Experience\",
-            // The name changed with Windows 11 25H2: both are targeted
             &[
                 "Microsoft Compatibility Appraiser",
                 "Microsoft Compatibility Appraiser Exp",

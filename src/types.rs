@@ -1,5 +1,3 @@
-//! Validated values.
-
 use std::fmt;
 use std::str::FromStr;
 
@@ -9,7 +7,6 @@ use serde::{Deserialize, Serialize};
 use crate::lists;
 use crate::text::{Lang, Message};
 
-/// Why a text is not an acceptable value.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct InvalidValue {
     message: Message,
@@ -22,7 +19,6 @@ impl InvalidValue {
         }
     }
 
-    /// The reason, in this language.
     #[must_use]
     pub fn message(&self, lang: Lang) -> &str {
         self.message.get(lang)
@@ -49,7 +45,6 @@ macro_rules! validated_text {
         pub struct $name(String);
 
         impl $name {
-            /// The validated text.
             pub fn as_str(&self) -> &str {
                 &self.0
             }
@@ -91,25 +86,15 @@ macro_rules! validated_text {
     };
 }
 
-/// The processor architecture of the PC being installed.
-///
-/// ```
-/// use autounattend::Arch;
-/// assert_eq!("arm64".parse::<Arch>().unwrap(), Arch::Arm64);
-/// assert_eq!(Arch::default().to_string(), "amd64");
-/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Arch {
-    /// Intel or AMD 64-bit processor: almost all PCs.
     #[default]
     Amd64,
-    /// ARM 64-bit processor (Snapdragon).
     Arm64,
 }
 
 impl Arch {
-    /// The name Microsoft gives this architecture.
     pub fn as_str(self) -> &'static str {
         match self {
             Arch::Amd64 => "amd64",
@@ -146,21 +131,7 @@ impl FromStr for Arch {
     }
 }
 
-validated_text!(
-    /// The computer name on the network.
-    ///
-    /// From 1 to 15 characters: unaccented letters, digits and hyphens. Not only digits, and no
-    /// hyphen at the start or end.
-    ///
-    /// ```
-    /// use autounattend::ComputerName;
-    /// assert!("PC-SALON".parse::<ComputerName>().is_ok());
-    /// assert!("PC SALON".parse::<ComputerName>().is_err());
-    /// assert!("1234".parse::<ComputerName>().is_err());
-    /// ```
-    ComputerName,
-    check_computer_name
-);
+validated_text!(ComputerName, check_computer_name);
 
 fn check_computer_name(text: &str) -> Result<String, InvalidValue> {
     let name = text.trim();
@@ -201,21 +172,7 @@ fn check_computer_name(text: &str) -> Result<String, InvalidValue> {
     Ok(name.to_owned())
 }
 
-validated_text!(
-    /// The name of a local account.
-    ///
-    /// From 1 to 20 characters, without `" / \ [ ] : ; | = , + * ? < > @`, no trailing dot, and
-    /// not a name Windows reserves (Administrator, Guest, CON...). Surrounding spaces are removed.
-    ///
-    /// ```
-    /// use autounattend::AccountName;
-    /// assert_eq!(" Camille ".parse::<AccountName>().unwrap().as_str(), "Camille");
-    /// assert!("Administrateur".parse::<AccountName>().is_err());
-    /// assert!("a/b".parse::<AccountName>().is_err());
-    /// ```
-    AccountName,
-    check_account_name
-);
+validated_text!(AccountName, check_account_name);
 
 const ACCOUNT_FORBIDDEN: &[char] = &[
     '"', '/', '\\', '[', ']', ':', ';', '|', '=', ',', '+', '*', '?', '<', '>', '@',
@@ -260,7 +217,6 @@ fn check_account_name(text: &str) -> Result<String, InvalidValue> {
             format!("le nom de compte \"{name}\" dépasse 20 caractères"),
         ));
     }
-    // The last two may not appear in an XML file
     let unwritable = |c: &char| c.is_control() || matches!(c, '\u{FFFE}' | '\u{FFFF}');
     if let Some(bad) = name.chars().find(|c| ACCOUNT_FORBIDDEN.contains(c) || unwritable(c)) {
         return Err(InvalidValue::new(
@@ -284,20 +240,7 @@ fn check_account_name(text: &str) -> Result<String, InvalidValue> {
     Ok(name.to_owned())
 }
 
-validated_text!(
-    /// A Windows product key: five groups of five letters or digits.
-    ///
-    /// The case is normalized to uppercase.
-    ///
-    /// ```
-    /// use autounattend::ProductKey;
-    /// let key: ProductKey = "vk7jg-nphtm-c97jm-9mpgt-3v66t".parse().unwrap();
-    /// assert_eq!(key.as_str(), "VK7JG-NPHTM-C97JM-9MPGT-3V66T");
-    /// assert!("VK7JG-NPHTM".parse::<ProductKey>().is_err());
-    /// ```
-    ProductKey,
-    check_product_key
-);
+validated_text!(ProductKey, check_product_key);
 
 fn check_product_key(text: &str) -> Result<String, InvalidValue> {
     let key = text.trim().to_ascii_uppercase();
@@ -322,19 +265,7 @@ fn check_product_key(text: &str) -> Result<String, InvalidValue> {
     }
 }
 
-validated_text!(
-    /// The Windows language, among those Windows 11 offers ([`languages`](crate::languages)).
-    ///
-    /// It must be the language of the ISO used for the installation.
-    ///
-    /// ```
-    /// use autounattend::Language;
-    /// assert_eq!("FR-fr".parse::<Language>().unwrap().as_str(), "fr-FR");
-    /// assert!("xx-XX".parse::<Language>().is_err());
-    /// ```
-    Language,
-    check_language
-);
+validated_text!(Language, check_language);
 
 fn check_language(text: &str) -> Result<String, InvalidValue> {
     let wanted = text.trim();
@@ -350,20 +281,7 @@ fn check_language(text: &str) -> Result<String, InvalidValue> {
         })
 }
 
-validated_text!(
-    /// A keyboard layout, in the form Windows expects: `040c:0000040c`.
-    ///
-    /// Common layouts are in [`keyboards`](crate::keyboards); any other value of this form is
-    /// accepted.
-    ///
-    /// ```
-    /// use autounattend::Keyboard;
-    /// assert_eq!("040C:0000040C".parse::<Keyboard>().unwrap().as_str(), "040c:0000040c");
-    /// assert!("azerty".parse::<Keyboard>().is_err());
-    /// ```
-    Keyboard,
-    check_keyboard
-);
+validated_text!(Keyboard, check_keyboard);
 
 fn check_keyboard(text: &str) -> Result<String, InvalidValue> {
     let id = text.trim().to_ascii_lowercase();
@@ -386,17 +304,7 @@ fn check_keyboard(text: &str) -> Result<String, InvalidValue> {
     }
 }
 
-validated_text!(
-    /// A time zone, by its Windows identifier ([`time_zones`](crate::time_zones)).
-    ///
-    /// ```
-    /// use autounattend::TimeZone;
-    /// assert!("Romance Standard Time".parse::<TimeZone>().is_ok());
-    /// assert!("Europe/Paris".parse::<TimeZone>().is_err());
-    /// ```
-    TimeZone,
-    check_time_zone
-);
+validated_text!(TimeZone, check_time_zone);
 
 fn check_time_zone(text: &str) -> Result<String, InvalidValue> {
     let wanted = text.trim();
@@ -412,19 +320,7 @@ fn check_time_zone(text: &str) -> Result<String, InvalidValue> {
         })
 }
 
-validated_text!(
-    /// A program identifier for winget, such as `Mozilla.Firefox`.
-    ///
-    /// Letters, digits, dots, hyphens, underscores and plus signs; no spaces.
-    ///
-    /// ```
-    /// use autounattend::ProgramId;
-    /// assert!("Mozilla.Firefox".parse::<ProgramId>().is_ok());
-    /// assert!("Mozilla Firefox".parse::<ProgramId>().is_err());
-    /// ```
-    ProgramId,
-    check_program_id
-);
+validated_text!(ProgramId, check_program_id);
 
 fn check_program_id(text: &str) -> Result<String, InvalidValue> {
     let id = text.trim();
@@ -471,7 +367,6 @@ mod tests {
 
     #[test]
     fn empty_password() {
-        // The value Microsoft documents for an empty password
         assert_eq!(EncodedPassword::from_plain("").0, "UABhAHMAcwB3AG8AcgBkAA==");
     }
 

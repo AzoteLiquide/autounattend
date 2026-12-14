@@ -1,5 +1,3 @@
-//! Microsoft's answer file format, written once as Rust types.
-
 use serde::Serialize;
 
 macro_rules! constant {
@@ -71,19 +69,13 @@ pub(crate) use shell_setup::{
     UserAccounts,
 };
 
-constant!(
-    /// Microsoft's signature, shared by all Windows components.
-    PublicKeyToken = "31bf3856ad364e35"
-);
+constant!(PublicKeyToken = "31bf3856ad364e35");
 constant!(NeutralLanguage = "neutral");
 constant!(NonSxs = "nonSxS");
 constant!(XmlnsUnattend = "urn:schemas-microsoft-com:unattend");
 constant!(XmlnsWcm = "http://schemas.microsoft.com/WMIConfig/2002/State");
 constant!(XmlnsEmbedded = "urn:autounattend");
-constant!(
-    /// `wcm:action="add"`: the element is added to a list.
-    WcmAdd = "add"
-);
+constant!(WcmAdd = "add");
 constant!(PassWindowsPe = "windowsPE");
 constant!(PassSpecialize = "specialize");
 constant!(PassOobeSystem = "oobeSystem");

@@ -1,5 +1,3 @@
-//! The produced file, end to end.
-
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -18,7 +16,6 @@ fn xml_of(draft: &Draft) -> String {
     generate(&Config::try_from(draft).expect("the test choices are valid"))
 }
 
-/// Gives a text from the XML its original characters back.
 fn unescape(text: &str) -> String {
     text.replace("&lt;", "<")
         .replace("&gt;", ">")
@@ -27,7 +24,6 @@ fn unescape(text: &str) -> String {
         .replace("&amp;", "&")
 }
 
-/// The files embedded in an answer file: path on the PC, then content.
 fn embedded_files(xml: &str) -> Vec<(String, String)> {
     let mut files = Vec::new();
     let mut rest = xml;
@@ -45,7 +41,6 @@ fn embedded_files(xml: &str) -> Vec<(String, String)> {
 fn reference_file() {
     let xml = xml_of(&complete());
     let reference = data("full.xml");
-    // To regenerate the reference file after an intended change: MAJ_REFERENCE=1 cargo test
     if std::env::var_os("MAJ_REFERENCE").is_some() {
         std::fs::write(&reference, &xml).unwrap();
     }
@@ -120,7 +115,6 @@ fn command_lengths() {
     let mut seen = 0;
     for line in xml.lines() {
         if let Some(path) = between(line, "Path") {
-            // XML-escaped characters count as one once read back
             let length = path
                 .replace("&quot;", "\"")
                 .replace("&amp;", "&")
@@ -143,7 +137,6 @@ fn command_lengths() {
 
 #[test]
 fn ascii_output() {
-    // The Windows installation replaces with "?" any non-ASCII character in its copy of the file
     let mut draft = Draft::default();
     draft.install.accounts.push(autounattend::AccountDraft {
         name: "Hélène".into(),
@@ -203,7 +196,6 @@ fn xsd_envelope() {
 
 #[test]
 fn whole_catalogue() {
-    // all the rows at once; the ones that contradict each other are removed
     let mut draft = Draft::default();
     draft.install.license = autounattend::LicenseDraft::Edition("pro".into());
     for row in autounattend::catalogue() {

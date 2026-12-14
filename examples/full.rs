@@ -1,8 +1,3 @@
-//! What a program does with the library: read the catalogue, set some rows, show the problems,
-//! then write the file.
-//!
-//! `cargo run --example full`
-
 use autounattend::{
     AccountDraft, Config, Disk, Draft, Firmware, Lang, LicenseDraft, ProblemKind, Tab, catalogue, generate, position,
 };
@@ -10,7 +5,6 @@ use autounattend::{
 fn main() {
     let lang = Lang::En;
 
-    // the catalogue has everything an interface needs to display
     let explorer: Vec<_> = catalogue().iter().filter(|row| row.tab == Tab::Explorer).collect();
     println!(
         "{} > {}: {} rows",
@@ -48,7 +42,6 @@ fn main() {
     draft.set("dark-mode", position::ON);
     println!("\n{} rows set", draft.counts().total());
 
-    // a typo and two rows that disagree: every problem comes out at once
     draft.install.computer_name = "my PC".into();
     draft.set("XblGameSave", position::AUTOMATIC);
     draft.set("everything-used-by-xbox", position::REMOVE);

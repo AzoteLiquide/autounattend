@@ -1,5 +1,3 @@
-//! "Windows services" tab of the "Tune" screen:
-
 use super::Tab::Services;
 use super::builder::{collect, service};
 use crate::catalogue::Row;
