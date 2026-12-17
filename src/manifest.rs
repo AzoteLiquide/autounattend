@@ -90,7 +90,16 @@ impl Manifest {
     }
 
     pub(crate) fn runs_at_first_logon(&self) -> bool {
-        !self.programs.is_empty() || !self.first_logon_scripts.is_empty()
+        !self.programs.is_empty() || !self.first_logon_scripts.is_empty() || self.checked_after_restart()
+    }
+
+    fn checked_after_restart(&self) -> bool {
+        self.rows.iter().flat_map(|row| &row.effects).any(|effect| {
+            matches!(
+                effect,
+                Effect::Feature { .. } | Effect::Capability { .. } | Effect::Appx { .. }
+            )
+        })
     }
 
     pub(crate) fn sets_user_registry(&self) -> bool {
@@ -157,6 +166,20 @@ mod tests {
         ] {
             assert!(RUNNER.contains(field), "the script does not read {field}");
         }
+    }
+
+    #[test]
+    fn checked_after_restart() {
+        assert!(RUNNER.contains("@('feature', 'capability', 'appx') -contains $_.kind"));
+        let first_logon = |id: &str, position: &str| {
+            let mut draft = Draft::default();
+            draft.set(id, position);
+            Manifest::new(&Config::try_from(&draft).unwrap()).runs_at_first_logon()
+        };
+        assert!(first_logon("directplay", crate::position::ADD));
+        assert!(first_logon("powershell-ise", crate::position::REMOVE));
+        assert!(first_logon("clipchamp-video-editor", crate::position::REMOVE));
+        assert!(!first_logon("file-extensions", crate::position::ON));
     }
 
     #[test]

@@ -117,6 +117,13 @@ disabled, this app absent). The list of states is embedded as JSON in the answer
 PowerShell script that is always the same (`src/runner.ps1`). That script applies the list during
 setup and logs the result of every setting to `C:\Windows\Setup\Scripts\Autounattend.log`.
 
+Windows only settles features, optional components and apps at the restart that follows, and may
+undo them there. So at the first logon the script reads their real state again and logs as failed
+what is not in place.
+
+An account only has winget once App Installer is registered for it, which Windows may never do by
+itself at a first logon: the script asks for it before installing the programs.
+
 Per-user settings go into the default profile. Windows overwrites a few of them when it creates an
 account (theme, search box), so the script sets them again at the first logon of every account.
 
@@ -159,15 +166,21 @@ cargo run --example catalogue > catalogue.json
 .\tests\windows\verify.ps1 -Export catalogue.json
 ```
 
-The library was also used for a real installation of Windows 11 Pro (build 26300) in Hyper-V, with
-almost every setting turned on: no question during setup, two accounts created (one with accents
-in its name), 194 settings applied without a failure. That run was done before the identifiers and
-messages were translated to English.
+The library was also used for real installations of Windows 11 Pro (build 26300) in Hyper-V, with
+almost every setting turned on: no question during setup, two accounts created, no failure in the
+log of the system phase. Version 0.1.0 logged what it asked for, not what was left after the
+restart: on that build Windows undid the six features and four removals (Print to PDF, IE mode,
+Hello Face, PowerShell ISE) at the restart, and winget was never there, so no program was
+installed.
 
 ## Limits
 
 - Windows 11 only (x64 and ARM64).
 - Not tried yet on stable 24H2/25H2, on the Home edition or on ARM64.
+- On build 26300, Windows undoes the features and some removals at the restart (error
+  `0x800f0922`). The cause is not known yet; the log now says so.
+- The registration of winget at the first logon has been done by hand in a session, not yet seen
+  in a whole installation.
 - The last nine settings added (IPv6, long paths, Start menu pins...) have not been seen in a real
   installation.
 - The chosen language must be the language of the ISO.

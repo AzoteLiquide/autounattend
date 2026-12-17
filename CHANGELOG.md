@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- programs: the script registers App Installer for the account before looking for winget; without
+  that, winget was never found at the first logon and no program was installed
+- log: at the first logon, features, optional components and apps are read again, and what Windows
+  undid at the restart is logged as failed
+
 ## 0.1.0 (2026-12-14)
 
 First version.
